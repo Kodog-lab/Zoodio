@@ -1,0 +1,17 @@
+{
+  "name": "zoodio",
+  "private": true,
+  "type": "module",
+  "description": "ZOODIO – Khao Kheow Open Zoo mobile web",
+  "scripts": {
+    "dev": "node dev/server.mjs",
+    "test": "node --test --test-reporter=spec tests/api.test.mjs tests/tram-live.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@netlify/blobs": "^8.1.0"
+  }
+}

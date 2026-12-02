@@ -1,0 +1,80 @@
+// "ฟังสัตว์เล่าเรื่อง" — ตัวกลางเรียก Claude API (กุญแจ API อยู่ฝั่ง server เท่านั้น)
+// env: ANTHROPIC_API_KEY, STORY_DAILY_LIMIT (ค่าเริ่มต้น 2000 ครั้ง/วัน)
+// prompt สร้างที่ server ทั้งหมด — client ส่งได้แค่ชื่อสัตว์ ภาษา และข้อความเด็ก กันการเอาไปใช้ทำอย่างอื่น
+import { HttpError, json, readJson, str, clientIp } from "./http.mjs";
+import { placeById, STORY_PLACES, dayKey } from "./catalog.mjs";
+import { rateLimit } from "./ratelimit.mjs";
+
+const MODEL = "claude-opus-5-5";
+
+let clientFactory = async () => {
+  if (!process.env.ANTHROPIC_API_KEY) throw new HttpError(503, "ai_not_configured");
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  return new Anthropic();
+};
+export const setStoryClientFactory = (f) => { clientFactory = f; };
+
+const LANGS = ["Thai", "English", "Simplified Chinese", "Russian", "Arabic", "Japanese", "Korean", "Vietnamese", "Lao", "Khmer", "Burmese", "Malay", "Indonesian", "Hindi", "French", "German", "Spanish", "Italian", "Portuguese", "Turkish", "Hebrew"];
+
+export function buildRequest(body) {
+  const place = placeById(str(body.placeId, 30));
+  if (!place || !STORY_PLACES.includes(place.id)) throw new HttpError(400, "bad_place");
+  const lang = str(body.lang, 40);
+  if (!LANGS.includes(lang)) throw new HttpError(400, "bad_lang");
+
+  if (body.mode === "translate") {
+    const paras = Array.isArray(body.paragraphs) ? body.paragraphs.slice(0, 6).map((p) => str(p, 800)).filter(Boolean) : [];
+    if (!paras.length) throw new HttpError(400, "bad_input");
+    return {
+      max_tokens: 4000,
+      system: "You translate short texts for a children's zoo guide app. Reply with only a JSON array of strings, one per input paragraph, in the same order.",
+      messages: [{ role: "user", content: `Translate these ${paras.length} short first-person paragraphs, told by a zoo animal to a young child, into ${lang}. Keep them warm, simple and accurate.\n${JSON.stringify(paras)}` }],
+      parse: "array",
+    };
+  }
+
+  if (body.mode === "chat") {
+    const history = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    const msgs = history
+      .map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: str(m && m.content, 600) }))
+      .filter((m) => m.content);
+    if (!msgs.length || msgs[msgs.length - 1].role !== "user") throw new HttpError(400, "bad_input");
+    if (msgs[0].role !== "user") msgs.unshift({ role: "user", content: "Please tell me about yourself." });
+    return {
+      max_tokens: 2000,
+      system: `You are ${place.en}, an animal living at Khao Kheow Open Zoo in Chonburi, Thailand. Talk in the first person to a child aged 5-10. Answer in ${lang} in 2-3 short, warm, simple sentences. Stay factual about your species; if you are not sure, say so kindly. Keep the conversation about animals, nature and the zoo, and gently steer back if asked about anything else. Use at most one emoji.`,
+      messages: msgs,
+      parse: "text",
+    };
+  }
+  throw new HttpError(400, "bad_mode");
+}
+
+export async function story(req) {
+  await rateLimit("story-ip:" + clientIp(req), 40, 3600);
+  await rateLimit("story-day:" + dayKey(), Number(process.env.STORY_DAILY_LIMIT || 2000), 86400);
+  const r = buildRequest(await readJson(req, 30000));
+  const client = await clientFactory();
+  const msg = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: r.max_tokens,
+    output_config: { effort: "low" },
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: r.system,
+    messages: r.messages,
+  });
+  if (msg.stop_reason === "refusal") throw new HttpError(422, "ai_declined");
+  const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  if (!text) throw new HttpError(502, "ai_empty");
+  if (r.parse === "array") {
+    try {
+      const arr = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
+      if (!Array.isArray(arr) || !arr.every((x) => typeof x === "string")) throw new Error();
+      return json({ paragraphs: arr });
+    } catch {
+      throw new HttpError(502, "ai_bad_format");
+    }
+  }
+  return json({ text });
+}

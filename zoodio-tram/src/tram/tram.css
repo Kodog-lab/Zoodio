@@ -1,0 +1,64 @@
+/* เพิ่มเติมจาก CSS เดิมของแอป — ใช้ token สีเดิม (--ink, --sky, --leaf ...) */
+
+.tram-status {
+  margin-block: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: var(--stock-sky);
+  color: var(--sky);
+}
+.tram-status--offline,
+.tram-status--nosignal { background: var(--stock-rose); color: var(--hibiscus); }
+.tram-status--closed { background: var(--rule); color: var(--ink-2); }
+.tram-status--demo { background: var(--stock-mango); color: var(--amber-text); }
+
+.tram-mine {
+  margin-block: var(--s3);
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.tram-mine b { font-family: var(--font-num); font-weight: 800; }
+
+/* ทั้งแถวของป้ายกดได้ */
+.line li:has(> .tram-stopbtn) { padding-block: 0; }
+.tram-stopbtn {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s2) 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tram-stopbtn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: var(--r-sm); }
+.line li.tram-mystop::after { border-color: var(--leaf); box-shadow: 0 0 0 3px var(--stock-mint); }
+.line em.tram-mytag { color: var(--leaf); }
+
+/* หน้าคนขับ */
+.drv { display: flex; flex-direction: column; gap: var(--s4); }
+.drv-card { background: var(--sheet); border-radius: var(--r-lg); padding: var(--s4); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: var(--s3); }
+.drv-input {
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+}
+.drv-big { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; color: var(--ink); }
+.drv-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); margin-inline-end: 6px; }
+.drv-dot.on { background: var(--leaf); box-shadow: 0 0 0 4px var(--stock-mint); }
+.drv-dot.err { background: var(--hibiscus); }
+.drv-err { color: var(--hibiscus); font-weight: 600; font-size: var(--text-sm); }
+.drv .btn { width: 100%; }

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZOODIO สำหรับพนักงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="assets/js/zoodio-api.js"></script>
+<style>
+  :root {
+    --green: #0FA24C; --green-d: #0B7F3B; --ink: #24382C; --muted: rgba(36,56,44,.62); --line: rgba(36,56,44,.12);
+    --bg: #F6F4EC; --card: #fff; --soft: #F1EFE6; --pink: #EE1C79; --pink-bg: #FBDCE9; --pink-d: #A80F52; --amber: #F7A81B; --amber-bg: #FFF1D1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #E8EFE9; --muted: rgba(232,239,233,.65); --line: rgba(232,239,233,.14); --bg: #131A15; --card: #1C251F; --soft: #26312A; --pink-bg: #4A1830; --pink-d: #FF9CC6; --amber-bg: #3D2F10; }
+  }
+  :root[data-theme="dark"] { --ink: #E8EFE9; --muted: rgba(232,239,233,.65); --line: rgba(232,239,233,.14); --bg: #131A15; --card: #1C251F; --soft: #26312A; --pink-bg: #4A1830; --pink-d: #FF9CC6; --amber-bg: #3D2F10; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+  h1, h2 { font-family: Mitr, sans-serif; font-weight: 500; margin: 0; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin-bottom: 10px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .who { font-size: 13px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
+  .tabs button { flex: none; height: 42px; padding: 0 16px; border-radius: 13px; border: 0; background: var(--soft); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--green); color: #fff; }
+  input, select, textarea { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 13px; padding: 0 12px; height: 46px; min-width: 0; }
+  textarea { height: 86px; padding: 10px 12px; width: 100%; resize: vertical; }
+  .btn { height: 46px; padding: 0 18px; border: 0; border-radius: 13px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.soft { background: var(--soft); color: var(--ink); }
+  .btn.pink { background: var(--pink); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .msg { border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 14px; margin-top: 10px; }
+  .msg.err { background: var(--pink-bg); color: var(--pink-d); }
+  .msg.ok { background: #DEF3E5; color: #0B5E2C; }
+  .hidden { display: none !important; }
+  .list > div { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .list > div:first-child { border-top: 0; }
+  .name { font-weight: 700; }
+  .sub { font-size: 12.5px; color: var(--muted); }
+  .mono { font-family: ui-monospace, Menlo, monospace; }
+  video { width: 100%; max-height: 300px; object-fit: cover; border-radius: 16px; background: #000; margin-top: 10px; }
+  .level { width: 46px; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type=range] { height: auto; border: 0; padding: 0; flex: 1; min-width: 120px; accent-color: var(--green); }
+  .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .sign { border: 2px solid var(--ink); border-radius: 16px; padding: 14px; text-align: center; background: #fff; color: #24382C; break-inside: avoid; }
+  .sign canvas { width: 100%; max-width: 200px; height: auto; }
+  .sign .t { font-family: Mitr, sans-serif; font-size: 18px; }
+  .sign .c { font-family: ui-monospace, Menlo, monospace; font-size: 10px; word-break: break-all; color: #555; }
+  @media print {
+    body { background: #fff; }
+    header, .tabs, .no-print, #login { display: none !important; }
+    .card { border: 0; padding: 0; }
+    .signs { grid-template-columns: repeat(2, 1fr); }
+    .sign { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>ZOODIO · พนักงาน</h1><div class="who" id="who"></div></div>
+    <button class="btn soft hidden" id="logoutBtn">ออกจากระบบ</button>
+  </header>
+
+  <section class="card" id="login">
+    <h2>เข้าสู่ระบบพนักงาน</h2>
+    <p class="sub" style="margin:0 0 12px">ใช้รหัสพนักงานที่ผู้ดูแลระบบให้ (ตั้งใน STAFF_TOKENS) · รหัสจะถูกลืมเมื่อปิดแท็บ</p>
+    <form class="row" id="loginForm">
+      <label for="token" class="hidden">รหัสพนักงาน</label>
+      <input id="token" type="password" autocomplete="off" placeholder="รหัสพนักงาน" class="grow" required>
+      <button class="btn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div id="loginMsg"></div>
+  </section>
+
+  <main id="app" class="hidden">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="coupon" aria-selected="true">🎟️ คูปอง / สมาชิก</button>
+      <button role="tab" data-tab="live" aria-selected="false">📡 สถานะสด</button>
+      <button role="tab" data-tab="signs" aria-selected="false">🪧 ป้าย QR</button>
+      <button role="tab" data-tab="audit" aria-selected="false">🧾 บันทึกวันนี้</button>
+    </nav>
+
+    <section data-panel="coupon">
+      <div class="card">
+        <h2>สแกน QR สมาชิก หรือรหัสคูปอง</h2>
+        <form class="row" id="lookupForm">
+          <input id="q" class="grow mono" placeholder="ZC-XXXX-XXXX หรือ ZM1.…" autocomplete="off" aria-label="รหัสคูปองหรือ QR สมาชิก">
+          <button class="btn" type="submit">ค้นหา</button>
+          <button class="btn soft" type="button" id="scanBtn">📷 สแกน</button>
+        </form>
+        <video id="scanVideo" class="hidden" playsinline muted></video>
+        <div id="lookupMsg"></div>
+      </div>
+      <div class="card hidden" id="memberCard">
+        <div class="row"><div class="grow"><div class="name" id="mName"></div><div class="sub" id="mMeta"></div></div></div>
+        <div class="list" id="mCoupons" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section data-panel="live" class="hidden">
+      <div class="card">
+        <h2>📢 ประกาศหน้าแรก (เฉพาะวันนี้)</h2>
+        <textarea id="notice" maxlength="300" placeholder="เช่น ฝนตก งดพาเหรดเพนกวินรอบ 14:00 น."></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="noticeSave">บันทึกประกาศ</button><button class="btn soft" id="noticeClear">ลบประกาศ</button></div>
+        <div id="noticeMsg"></div>
+      </div>
+      <div class="card">
+        <h2>⏰ รอบโชว์วันนี้</h2>
+        <div class="list" id="shows"></div>
+      </div>
+      <div class="card">
+        <h2>👥 ความหนาแน่น (ใช้ได้ 60 นาที)</h2>
+        <p class="sub" style="margin:-4px 0 6px">ถ้าไม่ตั้ง ระบบจะประมาณจากจำนวนเช็คอินล่าสุด</p>
+        <div class="list" id="crowd"></div>
+      </div>
+      <div class="card">
+        <h2>🐾 สถานะสัตว์ (ใช้ได้ 12 ชั่วโมง)</h2>
+        <div class="list" id="animals"></div>
+      </div>
+    </section>
+
+    <section data-panel="signs" class="hidden">
+      <div class="card">
+        <div class="row no-print" style="margin-bottom:12px"><h2 class="grow" style="margin:0">ป้าย QR เช็คอินหน้าคอก</h2><button class="btn" onclick="window.print()">🖨️ พิมพ์</button></div>
+        <p class="sub no-print" style="margin:0 0 12px">นักท่องเที่ยวสแกนด้วยกล้องมือถือ → เปิดแอปและเช็คอินจุดนั้นทันที · ลิงก์มีลายเซ็น ปลอมไม่ได้</p>
+        <div class="signs" id="signs"></div>
+      </div>
+    </section>
+
+    <section data-panel="audit" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:6px"><h2 class="grow" style="margin:0">บันทึกการทำงานวันนี้</h2><button class="btn soft" id="auditReload">รีเฟรช</button></div>
+        <div class="list" id="audit"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var A = window.ZoodioApi, KEY = 'zoodio.staffToken';
+  var token = '';
+  try { token = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var ERR = {
+    unauthorized: 'รหัสพนักงานไม่ถูกต้อง', rate_limited: 'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่', not_found: 'ไม่พบสมาชิกหรือคูปองนี้',
+    already_used: 'คูปองนี้ถูกใช้ไปแล้ว', expired: 'คูปองหมดอายุแล้ว', bad_input: 'ข้อมูลไม่ถูกต้อง', offline: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
+    no_api: 'ไม่พบ API — ต้องเปิดผ่านเซิร์ฟเวอร์ (npm run dev หรือ Netlify)', camera_denied: 'ไม่ได้รับอนุญาตให้ใช้กล้อง', no_camera: 'เปิดกล้องไม่ได้ พิมพ์รหัสแทน', lib_load: 'โหลดตัวอ่าน QR ไม่ได้'
+  };
+  var COUPON_NAME = { c1: '🎟️ ส่วนลดค่าเข้า 10%', c2: '🥤 ลดค่าอาหาร 10%', c3: '🥕 ลดค่าอาหารสัตว์ 20 บาท', c4: '🚋 นั่งรถรางฟรี 1 เที่ยว' };
+  var SHOWS = [['pen', '🐧 พาเหรดเพนกวิน'], ['ele', '🐘 ช้างว่ายน้ำ'], ['night', '🌙 Night Safari']];
+  var ANIMAL = [['auto', 'อัตโนมัติ (ตามเวลา)'], ['awake', 'ตื่นแล้ว'], ['napping', 'กำลังงีบ'], ['inside', 'อยู่ในโรงเรือน']];
+  var ACTION = { use_coupon: 'ใช้คูปอง', crowd: 'ตั้งความหนาแน่น', animal: 'ตั้งสถานะสัตว์', show: 'แก้รอบโชว์', notice: 'ประกาศ' };
+
+  function errText(e) { var c = e && e.code; return (ERR[c] || 'เกิดข้อผิดพลาด') + (ERR[c] ? '' : ' [' + c + ']'); }
+  function show(el, text, ok) { el.innerHTML = ''; if (!text) return; var d = document.createElement('div'); d.className = 'msg ' + (ok ? 'ok' : 'err'); d.setAttribute('role', ok ? 'status' : 'alert'); d.textContent = text; el.appendChild(d); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') n.textContent = attrs[k]; else if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { n.addEventListener(ev, attrs.on[ev]); }); else n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function time(iso) { var d = new Date(iso); return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+  function call(method, path, body) { return A.call(method, path, body, { token: token }); }
+
+  async function login(t) {
+    token = t;
+    try {
+      var d = await call('GET', '/api/staff/login');
+      try { sessionStorage.setItem(KEY, t); } catch (e) {}
+      $('who').textContent = 'เข้าสู่ระบบเป็น ' + d.name;
+      $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+      loadLive();
+      return true;
+    } catch (e) {
+      token = ''; try { sessionStorage.removeItem(KEY); } catch (x) {}
+      show($('loginMsg'), errText(e));
+      return false;
+    }
+  }
+  $('loginForm').addEventListener('submit', function (ev) { ev.preventDefault(); show($('loginMsg'), ''); login($('token').value.trim()); });
+  $('logoutBtn').addEventListener('click', function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+
+  // ----- tabs -----
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('[data-panel]').forEach(function (p) { p.classList.toggle('hidden', p.getAttribute('data-panel') !== b.getAttribute('data-tab')); });
+      var t = b.getAttribute('data-tab');
+      if (t === 'signs') loadSigns();
+      if (t === 'audit') loadAudit();
+      if (t === 'live') loadLive();
+      if (t !== 'coupon') stopScan();
+    });
+  });
+
+  // ----- coupons -----
+  var stopScanFn = null;
+  function stopScan() { if (stopScanFn) { stopScanFn(); stopScanFn = null; } $('scanVideo').classList.add('hidden'); $('scanBtn').textContent = '📷 สแกน'; }
+  $('scanBtn').addEventListener('click', function () {
+    if (stopScanFn) return stopScan();
+    var v = $('scanVideo'); v.classList.remove('hidden'); $('scanBtn').textContent = 'ปิดกล้อง';
+    stopScanFn = A.startScanner(v, function (text) { stopScanFn = null; stopScan(); $('q').value = text; lookup(text); },
+      function (e) { stopScanFn = null; stopScan(); show($('lookupMsg'), errText(e)); });
+  });
+  $('lookupForm').addEventListener('submit', function (ev) { ev.preventDefault(); lookup($('q').value.trim()); });
+
+  async function lookup(q, keepMsg) {
+    if (!keepMsg) show($('lookupMsg'), '');
+    $('memberCard').classList.add('hidden');
+    if (!q) return;
+    try {
+      var d = await call('GET', '/api/staff/lookup?q=' + encodeURIComponent(q));
+      renderMember(d, q);
+    } catch (e) { show($('lookupMsg'), errText(e)); }
+  }
+  function renderMember(d, q) {
+    $('mName').textContent = (d.member.name || 'สมาชิก') + ' · ' + d.member.memberId;
+    $('mMeta').textContent = d.member.points + ' แต้ม · มาแล้ว ' + d.member.visits + ' ครั้ง';
+    var box = $('mCoupons'); box.innerHTML = '';
+    if (!d.coupons.length) box.appendChild(el('div', {}, [el('span', { class: 'sub', text: 'ไม่มีคูปองที่ใช้ได้' })]));
+    d.coupons.forEach(function (c) {
+      var highlight = q && q.toUpperCase() === c.code;
+      var btn = el('button', { class: 'btn pink', text: 'ใช้คูปองนี้' });
+      btn.addEventListener('click', async function () {
+        if (!confirm('ยืนยันใช้คูปอง ' + c.code + ' ?')) return;
+        btn.disabled = true;
+        try {
+          await call('POST', '/api/staff/use', { code: c.code });
+          show($('lookupMsg'), '✅ ใช้คูปอง ' + c.code + ' แล้ว (' + (COUPON_NAME[c.couponId] || c.couponId) + ')', true);
+          lookup(q, true);
+        } catch (e) { btn.disabled = false; show($('lookupMsg'), errText(e)); }
+      });
+      box.appendChild(el('div', { style: highlight ? 'background:var(--amber-bg);border-radius:12px;padding:10px' : '' }, [
+        el('div', { class: 'grow' }, [el('div', { class: 'name', text: COUPON_NAME[c.couponId] || c.couponId }), el('div', { class: 'sub mono', text: c.code + ' · หมดอายุ ' + time(c.expiresAt) })]),
+        btn
+      ]));
+    });
+    $('memberCard').classList.remove('hidden');
+  }
+
+  // ----- live status -----
+  var places = null;
+  async function loadLive() {
+    try {
+      var live = await A.probe();
+      if (!places) places = (await call('GET', '/api/staff/signs')).signs;
+      $('notice').value = live && live.notice ? live.notice.text : '';
+      renderShows(live || {}); renderCrowd(live || {}); renderAnimals(live || {});
+    } catch (e) { show($('noticeMsg'), errText(e)); }
+  }
+  async function put(path, body, msgEl, okText) {
+    try { await call('PUT', path, body); if (msgEl) show(msgEl, okText || '✅ บันทึกแล้ว', true); return true; }
+    catch (e) { if (msgEl) show(msgEl, errText(e)); else alert(errText(e)); return false; }
+  }
+  $('noticeSave').addEventListener('click', function () { put('/api/staff/notice', { text: $('notice').value.trim() }, $('noticeMsg')); });
+  $('noticeClear').addEventListener('click', function () { $('notice').value = ''; put('/api/staff/notice', { text: '' }, $('noticeMsg'), '✅ ลบประกาศแล้ว'); });
+
+  function renderShows(live) {
+    var box = $('shows'); box.innerHTML = '';
+    SHOWS.forEach(function (s) {
+      var cur = (live.shows || {})[s[0]] || {};
+      var cb = el('input', { type: 'checkbox', id: 'sh-' + s[0], style: 'width:22px;height:22px' }); cb.checked = !!cur.cancelled;
+      var note = el('input', { class: 'grow', maxlength: '200', placeholder: 'หมายเหตุ (เช่น ย้ายไปรอบ 15:00)', 'aria-label': 'หมายเหตุ ' + s[1] }); note.value = cur.note || '';
+      var msg = el('div', { style: 'width:100%' });
+      var save = el('button', { class: 'btn', text: 'บันทึก' });
+      save.addEventListener('click', function () { put('/api/staff/show', { showId: s[0], cancelled: cb.checked, note: note.value.trim() }, msg); });
+      box.appendChild(el('div', {}, [
+        el('div', { style: 'width:100%' }, [el('span', { class: 'name', text: s[1] })]),
+        el('label', { for: 'sh-' + s[0], class: 'row', style: 'gap:6px' }, [cb, 'งดวันนี้']), note, save, msg
+      ]));
+    });
+  }
+  function renderCrowd(live) {
+    var box = $('crowd'); box.innerHTML = '';
+    places.forEach(function (p) {
+      var cur = (live.crowd || {})[p.placeId];
+      var r = el('input', { type: 'range', min: '0', max: '100', step: '5', 'aria-label': 'ความหนาแน่น ' + p.name });
+      r.value = cur ? cur.level : 30;
+      var lv = el('span', { class: 'level', text: r.value });
+      r.addEventListener('input', function () { lv.textContent = r.value; });
+      var src = el('div', { class: 'sub', text: cur ? (cur.source === 'staff' ? 'พนักงานตั้ง ' + time(cur.at) : 'ประมาณจากเช็คอิน') : 'ยังไม่มีข้อมูลจริง' });
+      var save = el('button', { class: 'btn', text: 'ตั้ง' });
+      save.addEventListener('click', async function () { if (await put('/api/staff/crowd', { placeId: p.placeId, level: Number(r.value) })) src.textContent = '✅ พนักงานตั้งเมื่อสักครู่'; });
+      var clr = el('button', { class: 'btn soft', text: 'ล้าง' });
+      clr.addEventListener('click', async function () { if (await put('/api/staff/crowd', { placeId: p.placeId, level: 0, clear: true })) src.textContent = '✅ ล้างแล้ว (กลับไปใช้ค่าประมาณ)'; });
+      box.appendChild(el('div', {}, [el('div', { style: 'width:100%' }, [el('span', { class: 'name', text: p.name }), src]), r, lv, save, clr]));
+    });
+  }
+  function renderAnimals(live) {
+    var box = $('animals'); box.innerHTML = '';
+    places.forEach(function (p) {
+      var cur = (live.animals || {})[p.placeId];
+      var sel = el('select', { 'aria-label': 'สถานะ ' + p.name, class: 'grow' });
+      ANIMAL.forEach(function (a) { var o = el('option', { value: a[0], text: a[1] }); if ((cur ? cur.status : 'auto') === a[0]) o.selected = true; sel.appendChild(o); });
+      var note = el('div', { class: 'sub', text: cur ? 'ตั้งเมื่อ ' + time(cur.at) : 'อัตโนมัติ' });
+      sel.addEventListener('change', async function () { if (await put('/api/staff/animal', { placeId: p.placeId, status: sel.value })) note.textContent = '✅ บันทึกแล้ว'; });
+      box.appendChild(el('div', {}, [el('div', { style: 'min-width:160px', class: 'grow' }, [el('div', { class: 'name', text: p.name }), note]), sel]));
+    });
+  }
+
+  // ----- signs -----
+  var signsLoaded = false;
+  async function loadSigns() {
+    if (signsLoaded) return;
+    var box = $('signs'); box.textContent = 'กำลังโหลด…';
+    try {
+      var d = await call('GET', '/api/staff/signs');
+      await A.loadQr();
+      box.innerHTML = '';
+      d.signs.forEach(function (s) {
+        var c = el('canvas', { width: '400', height: '400', role: 'img', 'aria-label': 'QR เช็คอิน ' + s.name });
+        A.drawQr(c, s.url);
+        box.appendChild(el('div', { class: 'sign' }, [el('div', { class: 't', text: s.name }), el('div', { class: 'sub', style: 'color:#555', text: 'สแกนเพื่อเช็คอิน · ZOODIO' }), c, el('div', { class: 'c', text: s.url.split('#c=')[1] })]));
+      });
+      signsLoaded = true;
+    } catch (e) { box.textContent = errText(e); }
+  }
+
+  // ----- audit -----
+  async function loadAudit() {
+    var box = $('audit'); box.innerHTML = '';
+    try {
+      var d = await call('GET', '/api/staff/audit');
+      if (!d.items.length) box.appendChild(el('div', {}, [el('span', { class: 'sub', text: 'ยังไม่มีรายการวันนี้' })]));
+      d.items.forEach(function (it) {
+        var det = it.detail || {};
+        var text = det.code || det.placeId || det.showId || det.text || '';
+        if (det.level != null) text += ' → ' + det.level;
+        if (det.status) text += ' → ' + det.status;
+        if (det.cancelled != null) text += det.cancelled ? ' (งด)' : '';
+        box.appendChild(el('div', {}, [el('div', { class: 'grow' }, [el('div', { class: 'name', text: (ACTION[it.action] || it.action) + ' · ' + it.staff }), el('div', { class: 'sub', text: text })]), el('span', { class: 'sub', text: time(it.at) })]));
+      });
+    } catch (e) { box.textContent = errText(e); }
+  }
+  $('auditReload').addEventListener('click', loadAudit);
+
+  if (token) login(token);
+})();
+</script>
+</body>
+</html>
