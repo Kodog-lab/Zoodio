@@ -14,20 +14,66 @@ Unpacked from the shared claude.ai artifact and extended with a real backend (Ne
 ```
 
 ```powershell
-& "D:\ku innovation\tools\node\node.exe" --test --test-reporter=spec tests/api.test.mjs tests/tram-live.test.mjs   # หรือ npm test
+& "D:\ku innovation\tools\node\node.exe" --test --test-reporter=spec tests/api.test.mjs tests/tram-live.test.mjs tests/build.test.mjs   # หรือ npm test
 ```
 
 `dev/server.mjs` รันโค้ด function ตัวจริง เก็บข้อมูลเป็นไฟล์ใน `.dev-data/` และเปิดโหมดทดสอบ: รหัส OTP ไม่ส่ง SMS แต่แสดงบนหน้าจอ
+และประกอบ `public/index.html` จาก `src/` ใหม่ทุกครั้งที่เปิดหน้า — แก้ไฟล์ใน `src/` แล้วกดรีเฟรชได้เลย
 ค่าที่ใช้ในเครื่องเขียนทับได้ด้วยไฟล์ `.env.local` (KEY=VALUE ทีละบรรทัด)
 
-เปิด `public/index.html` ตรง ๆ หรือเปิดด้วย `?demo=1` → แอปทำงานโหมดเดโมเหมือนเดิม (ข้อมูลจำลองทั้งหมด)
+เปิดด้วย `?demo=1` → แอปทำงานโหมดเดโม (ข้อมูลจำลองทั้งหมด ไม่ใช้ server)
+
+## หน้าตา (UI) กับ ระบบ แยกกันแล้ว
+
+แอปนักท่องเที่ยวเขียนแยกเป็นไฟล์ใน `src/` แล้ว `scripts/build.mjs` ประกอบเป็น `public/index.html` ไฟล์เดียว
+(ตัวรันแอป dc-runtime ต้องการทุกอย่างอยู่ในหน้าเดียว) — **อย่าแก้ `public/index.html` ตรง ๆ** จะถูกเขียนทับ
+
+```
+src/
+├─ page.html                 เปลือกหน้าเว็บ: <head>, โหลดสคริปต์, จุดต่อ UI กับระบบ — แทบไม่ต้องแก้
+├─ ui/                       ★ หน้าตา — ทีม UI แก้ตรงนี้
+│  ├─ layout.html            กรอบแอป: ส่วนหัวต้นแบบ, กรอบมือถือ, ลำดับหน้าจอ
+│  ├─ screens/               หนึ่งไฟล์ต่อหนึ่งหน้าจอ
+│  │  ├─ landing.html        หน้าแรกหลังสแกน QR ที่ซุ้มขายบัตร + ปุ่มเข้าสู่ระบบ
+│  │  ├─ otp-login.html      เข้าสู่ระบบด้วยเบอร์โทร (OTP + ยินยอม PDPA)
+│  │  ├─ home.html           หน้าหลัก: ประกาศ, การ์ดสมาชิก, รอบโชว์ถัดไป, ความหนาแน่น
+│  │  ├─ map.html            แผนที่ + นำทาง + โปรแกรมเที่ยวบนแผนที่
+│  │  ├─ shows.html          รอบโชว์ + สัตว์ตื่นรึยัง
+│  │  ├─ checkin.html        สแกน QR เช็คอิน
+│  │  ├─ rewards.html        แต้ม คูปอง คูปองของฉัน
+│  │  ├─ tram.html           ติดตามรถราง
+│  │  ├─ tram-driver.html    หน้าคนขับรถราง (#driver)
+│  │  ├─ routes.html         โปรแกรมท่องเที่ยว
+│  │  ├─ story.html          สัตว์เล่าเรื่อง
+│  │  └─ settings.html       ตั้งค่า + บัญชีของฉัน
+│  ├─ parts/                 ส่วนที่ใช้ร่วมกันทุกหน้า
+│  │  ├─ app-header.html     แถบบน: โลโก้ ภาษา ตั้งค่า
+│  │  ├─ tabbar.html         แถบเมนูล่าง
+│  │  └─ overlays.html       ข้อความแจ้งเตือน, เมนูภาษา, ป๊อปอัปเข้าโซน, โหมดเสียง/คำบรรยาย
+│  └─ styles/
+│     ├─ app.css             สไตล์ของแอป (สี พื้นหลัง แอนิเมชัน)
+│     ├─ fonts.css           ฟอนต์ (Mitr, Noto Sans)
+│     └─ vendor-leaflet.css  สไตล์ของแผนที่ Leaflet (ไม่ต้องแก้)
+└─ app/
+   └─ component.js           ★ ระบบ — ทีมระบบแก้ตรงนี้: สถานะ, ล็อกอิน, เช็คอิน, คูปอง, GPS, นำทาง,
+                               รถราง, เสียง, แปลภาษา, ข้อความทุกภาษา (S/S4/TPL) และ renderVals()
+```
+
+**จุดต่อระหว่าง UI กับระบบคือ `renderVals()`** — ระบบเตรียมข้อมูล (`{{ ชื่อ }}`) และการกระทำ (`sc-camel-on-click="{{ ชื่อ }}"`) ให้หน้าตาใช้
+รายการว่าแต่ละหน้าจอใช้ค่าอะไรบ้างอยู่ใน [docs/UI-CONTRACT.md](docs/UI-CONTRACT.md) (สร้างใหม่ด้วย `node scripts/ui-contract.mjs`)
+
+ขั้นตอนแก้หน้าตา:
+1. รัน dev server แล้วแก้ไฟล์ใน `src/ui/` → รีเฟรชเห็นผลทันที
+2. ต้องการข้อมูล/ปุ่มที่ยังไม่มีใน UI-CONTRACT → ให้ทีมระบบเพิ่มใน `renderVals()` ใน `src/app/component.js`
+3. ก่อน commit: `node scripts/build.mjs` (เทส `build.test.mjs` จะเตือนถ้าลืม) — Netlify ประกอบให้อีกครั้งตอน deploy
 
 ## โครงสร้างโฟลเดอร์
 
 ```
 zoodio/
+├─ src/                            ⓪ ต้นฉบับแอปนักท่องเที่ยว แยก UI กับระบบ (ดูหัวข้อด้านบน)
 ├─ public/                         ① หน้าเว็บ (ฝั่งผู้ใช้) — เฉพาะโฟลเดอร์นี้ที่ถูก deploy ให้ทุกคนเปิดได้
-│  ├─ index.html                   แอปนักท่องเที่ยว: แผนที่ รอบโชว์ รถราง เช็คอิน คูปอง สัตว์เล่าเรื่อง + หน้าคนขับ (#driver)
+│  ├─ index.html                   แอปนักท่องเที่ยว (ไฟล์ที่ประกอบจาก src/ — ห้ามแก้ตรง ๆ)
 │  ├─ staff.html                   หน้าพนักงาน: ใช้คูปอง ประกาศ งดโชว์ ความหนาแน่น สถานะสัตว์ พิมพ์ป้าย QR บันทึกงาน
 │  ├─ privacy.html                 นโยบายความเป็นส่วนตัว (ร่าง PDPA)
 │  └─ assets/
@@ -53,26 +99,32 @@ zoodio/
 │     ├─ staff.mjs                 API หน้าพนักงาน + บันทึกการทำงาน
 │     ├─ live.mjs                  ข้อมูลสด: ความหนาแน่น สถานะสัตว์ รอบโชว์ ประกาศ
 │     ├─ story.mjs                 สัตว์เล่าเรื่อง → Claude API
-│     ├─ catalog.mjs               ข้อมูลหลัก: จุดในสวนสัตว์ คูปอง กติกาแต้ม (ต้องตรงกับ index.html)
+│     ├─ i18n.mjs                  แปลแอปเป็นภาษาเพิ่มเติม → Claude API (เก็บผลแปลไว้)
+│     ├─ catalog.mjs               ข้อมูลหลัก: จุดในสวนสัตว์ คูปอง กติกาแต้ม (ต้องตรงกับ src/app/component.js)
 │     ├─ store.mjs                 ที่เก็บข้อมูล (Netlify Blobs / ไฟล์ในเครื่อง / หน่วยความจำตอนเทส)
 │     ├─ crypto.mjs                ลายเซ็น token/QR, สุ่มรหัส
 │     ├─ ratelimit.mjs             กันการกดถี่
 │     ├─ sms.mjs                   ส่ง SMS (Twilio / webhook)
 │     └─ http.mjs                  ตัวช่วยอ่าน/ตอบ HTTP
-├─ tests/                          ③ เทสอัตโนมัติ 33 ข้อ
-│  ├─ api.test.mjs                 ระบบ server ทั้งหมด (25 ข้อ)
-│  └─ tram-live.test.mjs           เครื่องคำนวณรถราง (8 ข้อ)
-├─ dev/server.mjs                  ④ เซิร์ฟเวอร์ทดสอบในเครื่อง (npm run dev)
-├─ archive/tram-react-standalone/  ⑤ รถรางรุ่นแรก (React) เก็บไว้อ้างอิง ไม่ได้ใช้แล้ว
-├─ netlify.toml                    ตั้งค่า Netlify: เผยแพร่ public/, functions อยู่ netlify/functions
-├─ package.json                    คำสั่ง dev/test และไลบรารีฝั่ง server
+├─ scripts/                        ③ เครื่องมือ
+│  ├─ build.mjs                    ประกอบ src/ → public/index.html (Netlify รันให้ตอน deploy)
+│  └─ ui-contract.mjs              สร้าง docs/UI-CONTRACT.md
+├─ docs/UI-CONTRACT.md             รายการข้อมูล/ปุ่มที่ระบบส่งให้แต่ละหน้าจอ
+├─ tests/                          ④ เทสอัตโนมัติ
+│  ├─ api.test.mjs                 ระบบ server ทั้งหมด
+│  ├─ tram-live.test.mjs           เครื่องคำนวณรถราง
+│  └─ build.test.mjs               ประกอบหน้าได้ครบ และ public/index.html ตรงกับ src/
+├─ dev/server.mjs                  ⑤ เซิร์ฟเวอร์ทดสอบในเครื่อง (npm run dev)
+├─ archive/tram-react-standalone/  ⑥ รถรางรุ่นแรก (React) เก็บไว้อ้างอิง ไม่ได้ใช้แล้ว
+├─ netlify.toml                    ตั้งค่า Netlify: build → เผยแพร่ public/, functions อยู่ netlify/functions
+├─ package.json                    คำสั่ง build/dev/test และไลบรารีฝั่ง server
 ├─ .claude/launch.json             ให้แอป Claude เปิดเซิร์ฟเวอร์ทดสอบได้
-└─ .gitignore                      ไฟล์ที่ไม่เก็บใน git (.dev-data, .env.local, node_modules)
+└─ .gitignore                      ไฟล์ที่ไม่เก็บใน git (.dev-data, .env.*, node_modules)
 ```
 
 แก้ส่วนไหน ไปที่ไหน:
-- หน้าตา/ข้อความในแอป → `public/index.html` (template อยู่ช่วงต้นไฟล์, โค้ด `class Component` อยู่ท้ายไฟล์)
-- กติกาแต้ม/คูปอง/จุดเช็คอิน → `netlify/lib/catalog.mjs` และ `COUPONS`/`PLACES` ใน `public/index.html` ให้ตรงกัน
+- หน้าตาแอป → `src/ui/` (หน้าจอละไฟล์) · ข้อความทุกภาษา → `S`, `S4`, `TPL` ใน `src/app/component.js`
+- กติกาแต้ม/คูปอง/จุดเช็คอิน → `netlify/lib/catalog.mjs` และ `COUPONS`/`PLACES` ใน `src/app/component.js` ให้ตรงกัน
 - ป้ายรถราง/ความเร็ว → `public/assets/app/tram-live.js`
 - พิกัดบนแผนที่ → `public/assets/app/zoo-geo.js` ไฟล์เดียว (หน้าเว็บและ server ใช้ร่วมกัน) จุดไหนยังไม่มีพิกัด แอปจะซ่อนหมุดและบอกว่า "ยังไม่มีพิกัด"
   ตำแหน่งผู้ใช้มาจาก GPS จริงเท่านั้น (ไม่มีตำแหน่งจำลองแล้ว) · ใส่พิกัดป้ายรถรางครบ 7 ป้ายเมื่อไหร่ ระบบติดตามรถรางจะเปิดเอง

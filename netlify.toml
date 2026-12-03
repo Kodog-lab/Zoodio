@@ -1,5 +1,7 @@
 [build]
-  # หน้าเว็บที่ทุกคนเปิดได้ — มีเฉพาะโฟลเดอร์ public/ (โค้ด server, เทส, เครื่องมือ dev ไม่ถูกเผยแพร่)
+  # ประกอบ public/index.html จาก src/ (หน้าตา + ระบบ) ก่อน deploy ทุกครั้ง
+  command = "node scripts/build.mjs"
+  # หน้าเว็บที่ทุกคนเปิดได้ — มีเฉพาะโฟลเดอร์ public/ (โค้ด server, src, เทส, เครื่องมือ dev ไม่ถูกเผยแพร่)
   publish = "public"
   # โค้ดฝั่ง server (Netlify Functions)
   functions = "netlify/functions"

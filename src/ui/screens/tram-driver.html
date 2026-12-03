@@ -1,0 +1,30 @@
+        <sc-if value="{{ isDriver }}">
+          <div style="padding:16px 16px 26px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+              <button sc-camel-on-click="{{ goHome }}" style="border:0;background:#F1EFE6;width:40px;height:40px;border-radius:13px;font-size:17px;cursor:pointer;color:#24382C">←</button>
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:21px;color:#24382C">คนขับรถราง</div>
+            </div>
+            <sc-if value="{{ drvIdle }}">
+              <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                <label for="drv-token" style="font-size:12.5px;color:rgba(36,56,44,.65);font-weight:600">รหัสคนขับ (ได้จากหัวหน้างาน)</label>
+                <input id="drv-token" type="password" autocomplete="off" value="{{ drvToken }}" sc-camel-on-change="{{ onDrvToken }}" style="height:52px;border:1.5px solid rgba(36,56,44,.14);border-radius:16px;padding:0 14px;font-family:inherit;font-size:16px;color:#24382C;background:#fff;outline:none">
+                <button sc-camel-on-click="{{ drvStart }}" style="height:54px;border:0;border-radius:999px;background:#24382C;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer">เริ่มกะ · เริ่มส่งตำแหน่ง</button>
+                <div style="font-size:11.5px;color:rgba(36,56,44,.55);line-height:1.5">เปิดหน้านี้ค้างไว้ตลอดกะ และเสียบสายชาร์จไว้</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ drvRunning }}">
+              <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#24382C">
+                  <span style="width:10px;height:10px;border-radius:50%;background:{{ drvDot }}"></span>{{ drvStatus }}
+                </div>
+                <div style="font-size:12.5px;color:rgba(36,56,44,.6)">{{ drvWhereLabel }}</div>
+                <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:24px;color:#24382C;line-height:1.25">{{ drvWhere }}</div>
+                <div style="font-size:12px;color:rgba(36,56,44,.6)">{{ drvInfo }}</div>
+                <button sc-camel-on-click="{{ drvStop }}" style="height:54px;border:2px solid #EE1C79;border-radius:999px;background:#fff;color:#EE1C79;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer">จบกะ · หยุดส่ง</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ drvHasErr }}">
+              <div role="alert" style="margin-top:12px;font-size:13px;font-weight:600;color:#EE1C79">{{ drvErr }}</div>
+            </sc-if>
+          </div>
+        </sc-if>

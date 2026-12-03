@@ -1,0 +1,57 @@
+        <sc-if value="{{ isCheckin }}">
+          <div style="padding:16px 16px 26px">
+            <div style="position:relative;border-radius:26px;overflow:hidden;background:#1D2B22;height:264px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(15,162,76,.35),transparent 62%)"></div>
+              <sc-if value="{{ scanOn }}"><video ref="{{ setScanVideo }}" playsinline muted aria-label="{{ t.scanHint }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></sc-if>
+              <div style="position:relative;width:186px;height:186px;border-radius:26px;border:3px solid rgba(255,255,255,.35);overflow:hidden">
+                <div style="position:absolute;left:-3px;top:-3px;width:36px;height:36px;border-top:5px solid #F7A81B;border-left:5px solid #F7A81B;border-radius:14px 0 0 0"></div>
+                <div style="position:absolute;right:-3px;top:-3px;width:36px;height:36px;border-top:5px solid #F7A81B;border-right:5px solid #F7A81B;border-radius:0 14px 0 0"></div>
+                <div style="position:absolute;left:-3px;bottom:-3px;width:36px;height:36px;border-bottom:5px solid #F7A81B;border-left:5px solid #F7A81B;border-radius:0 0 0 14px"></div>
+                <div style="position:absolute;right:-3px;bottom:-3px;width:36px;height:36px;border-bottom:5px solid #F7A81B;border-right:5px solid #F7A81B;border-radius:0 0 14px 0"></div>
+                <div style="position:absolute;left:8%;right:8%;height:2px;background:#7DE6A4;box-shadow:0 0 12px #7DE6A4;animation:zdscan 2.2s ease-in-out infinite alternate"></div>
+              </div>
+              <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:12.5px">{{ t.scanHint }}</div>
+            </div>
+
+            <button sc-camel-on-click="{{ doScan }}" style="width:100%;height:60px;margin-top:12px;border:0;border-radius:18px;background:#F7A81B;color:#3A2A00;font-family:Mitr,sans-serif;font-weight:500;font-size:18px;cursor:pointer;box-shadow:0 6px 0 #C98800">{{ scanBtnLabel }}</button>
+            <sc-if value="{{ scanHasErr }}"><div role="alert" style="margin-top:10px;background:#FBDCE9;color:#A80F52;border-radius:13px;padding:10px 13px;font-size:13px;font-weight:600">{{ scanErr }}</div></sc-if>
+            <sc-if value="{{ apiOn }}">
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <input value="{{ manualCode }}" sc-camel-on-change="{{ onManualCode }}" placeholder="{{ t.typeCode }}" aria-label="{{ t.typeCode }}" autocapitalize="characters" style="flex:1;min-width:0;height:48px;border:1.5px solid rgba(36,56,44,.14);border-radius:14px;padding:0 13px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#24382C;background:#fff;outline:none">
+                <button sc-camel-on-click="{{ submitManualCode }}" style="height:48px;padding:0 16px;border:0;border-radius:14px;background:#24382C;color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">{{ t.checkinBtn }}</button>
+              </div>
+            </sc-if>
+
+            <div style="margin-top:16px;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:16px;box-shadow:0 2px 0 rgba(36,56,44,.05)">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:17px;color:#24382C">{{ t.todayCheckin }}</div>
+                <div style="font-size:13px;font-weight:700;color:#0FA24C">{{ checkinCount }}</div>
+              </div>
+              <div style="font-size:12px;color:rgba(36,56,44,.55);line-height:1.55;margin:6px 0 12px">{{ t.rule3 }}</div>
+              <div style="display:flex;gap:8px;margin-bottom:14px">
+                <sc-for list="{{ slotDots }}" as="d" hint-placeholder-count="3">
+                  <sc-if value="{{ d.done }}"><div style="flex:1;height:52px;border-radius:15px;background:#DEF3E5;border:2px solid #0FA24C;display:flex;align-items:center;justify-content:center;font-size:22px">{{ d.icon }}</div></sc-if>
+                  <sc-if value="{{ d.todo }}"><div style="flex:1;height:52px;border-radius:15px;background:#F6F4EC;border:2px dashed rgba(36,56,44,.18);display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(36,56,44,.3)">?</div></sc-if>
+                </sc-for>
+              </div>
+              <sc-for list="{{ checkinList }}" as="c" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid rgba(36,56,44,.07)">
+                  <div style="width:38px;height:38px;flex:none;border-radius:13px;background:#DEF3E5;display:flex;align-items:center;justify-content:center;font-size:19px">{{ c.icon }}</div>
+                  <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px;color:#24382C">{{ c.name }}</div><div style="font-size:11px;color:rgba(36,56,44,.5)">{{ c.time }}</div></div>
+                  <div style="font-size:16px;color:#0FA24C">✓</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="margin-top:12px;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:16px">
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:16px;color:#24382C;margin-bottom:10px">{{ t.nearbyPoints }}</div>
+              <sc-for list="{{ nearby }}" as="n" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid rgba(36,56,44,.07)">
+                  <div style="width:38px;height:38px;flex:none;border-radius:13px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:19px">{{ n.icon }}</div>
+                  <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px;color:#24382C">{{ n.name }}</div><div style="font-size:11px;color:rgba(36,56,44,.5)">{{ n.walk }}</div></div>
+                  <div style="font-size:11.5px;font-weight:700;color:rgba(36,56,44,.45);background:#F6F4EC;padding:6px 10px;border-radius:999px">{{ t.notYet }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
+<!-- public/index.html ถูกสร้างจากไฟล์ใน src/ ด้วย scripts/build.mjs — อย่าแก้ public/index.html ตรง ๆ (จะถูกเขียนทับ) ให้แก้ใน src/ แล้วรัน: node scripts/build.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="assets/vendor/dc-runtime.js"></script>
 <script src="assets/app/zoo-geo.js"></script>
@@ -3517,7 +3518,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
     <div style="max-width:560px">
       <div style="font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#0FA24C;text-transform:uppercase">Prototype · mobile web</div>
       <h1 style="margin:8px 0 6px;font-family:Mitr,sans-serif;font-weight:500;font-size:30px;line-height:1.2;color:#24382C">ZOODIO — แอปเที่ยวสวนสัตว์เปิดเขาเขียว</h1>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(36,56,44,.62);text-wrap:pretty">สแกน QR หน้าซุ้มขายบัตรแล้วใช้ได้เลยบนเบราว์เซอร์ ไม่ต้องติดตั้งแอป · ข้อมูลความหนาแน่น รถราง และสถานะสัตว์ในเดโมนี้เป็น<b>ข้อมูลจำลอง</b> ที่ขยับทุก 2 วินาที</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(36,56,44,.62);text-wrap:pretty">สแกน QR หน้าซุ้มขายบัตรแล้วใช้ได้เลยบนเบราว์เซอร์ ไม่ต้องติดตั้งแอป · ความหนาแน่นและสถานะสัตว์มาจากเจ้าหน้าที่และการเช็คอินจริง (เปิดด้วย ?demo=1 เพื่อดู<b>ข้อมูลจำลอง</b>)</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button sc-camel-on-click="{{ goLanding }}" style="border:1px solid rgba(36,56,44,.18);background:#fff;color:#24382C;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer">หน้าสแกน QR</button>
@@ -4597,7 +4598,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
     </div>
     <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
       <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ข้อมูลจริง vs จำลอง</div>
-      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">รอบพาเหรดเพนกวิน ช้างว่ายน้ำ และ Night Safari ใช้เวลาจริงที่ให้มา · พิกัดหมุด โซน ป้ายรถราง และทางเดินถูกเอาออกทั้งหมด รอเก็บพิกัดจริงใส่ใน assets/app/zoo-geo.js · ตำแหน่งของคุณใช้ GPS จริงเท่านั้น · ความหนาแน่นและสถานะสัตว์ใช้ข้อมูลจากพนักงานเมื่อมี ไม่มีก็ใช้ค่าประมาณ</div>
+      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">รอบพาเหรดเพนกวิน ช้างว่ายน้ำ และ Night Safari ใช้เวลาจริงที่ให้มา · พิกัดหมุด โซน ป้ายรถราง และทางเดินถูกเอาออกทั้งหมด รอเก็บพิกัดจริงใส่ใน assets/app/zoo-geo.js · ตำแหน่งของคุณใช้ GPS จริงเท่านั้น · ความหนาแน่นและสถานะสัตว์ใช้ข้อมูลจากเจ้าหน้าที่/การเช็คอิน ไม่มีข้อมูลจะขึ้นว่า "ยังไม่มีข้อมูล"</div>
     </div>
     <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
       <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ทำต่อได้</div>

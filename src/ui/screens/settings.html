@@ -1,0 +1,56 @@
+        <sc-if value="{{ isSettings }}">
+          <div style="padding:16px 16px 26px;display:flex;flex-direction:column;gap:11px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+              <button sc-camel-on-click="{{ goHome }}" aria-label="Back" style="border:0;background:#F1EFE6;width:40px;height:40px;border-radius:13px;font-size:17px;cursor:pointer;color:#24382C">←</button>
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:21px;color:#24382C">{{ t.settings }}</div>
+            </div>
+            <sc-for list="{{ settingsRows }}" as="r" hint-placeholder-count="3">
+              <button sc-camel-on-click="{{ r.toggle }}" role="switch" style="display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:14px;cursor:pointer;font-family:inherit;text-align:start;box-shadow:0 2px 0 rgba(36,56,44,.05)">
+                <div style="width:46px;height:46px;flex:none;border-radius:15px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:22px">{{ r.icon }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:700;font-size:15px;color:#24382C;line-height:1.35">{{ r.label }}</div>
+                  <div style="font-size:12px;color:rgba(36,56,44,.58);line-height:1.5;margin-top:2px">{{ r.sub }}</div>
+                </div>
+                <sc-if value="{{ r.on }}"><div style="width:54px;height:32px;flex:none;border-radius:99px;background:#0FA24C;display:flex;justify-content:flex-end;padding:4px"><div style="width:24px;height:24px;border-radius:50%;background:#fff"></div></div></sc-if>
+                <sc-if value="{{ r.off }}"><div style="width:54px;height:32px;flex:none;border-radius:99px;background:rgba(36,56,44,.18);display:flex;justify-content:flex-start;padding:4px"><div style="width:24px;height:24px;border-radius:50%;background:#fff"></div></div></sc-if>
+              </button>
+            </sc-for>
+            <button sc-camel-on-click="{{ toggleLang }}" style="display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:14px;cursor:pointer;font-family:inherit;text-align:start">
+              <div style="width:46px;height:46px;flex:none;border-radius:15px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:22px">🌍</div>
+              <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px;color:#24382C">Language · ภาษา · 语言</div><div style="font-size:12px;color:rgba(36,56,44,.58);margin-top:2px">{{ t.moreLangs }}</div></div>
+              <div style="font-size:13px;font-weight:700;color:#0FA24C">{{ langName }}</div>
+            </button>
+            <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <div style="font-weight:700;font-size:14px;color:#24382C">📊 {{ t.dataTitle }}</div>
+                <button sc-camel-on-click="{{ toggleData }}" role="switch" aria-label="{{ t.dataTitle }}" style="border:0;background:transparent;padding:0;cursor:pointer">
+                  <sc-if value="{{ dataOn }}"><div style="width:54px;height:32px;border-radius:99px;background:#0FA24C;display:flex;justify-content:flex-end;padding:4px"><div style="width:24px;height:24px;border-radius:50%;background:#fff"></div></div></sc-if>
+                  <sc-if value="{{ dataOff }}"><div style="width:54px;height:32px;border-radius:99px;background:rgba(36,56,44,.18);display:flex;justify-content:flex-start;padding:4px"><div style="width:24px;height:24px;border-radius:50%;background:#fff"></div></div></sc-if>
+                </button>
+              </div>
+              <div style="font-size:12px;color:rgba(36,56,44,.6);line-height:1.55;margin:6px 0 10px">{{ t.dataSub }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ dataItems }}" as="d" hint-placeholder-count="5">
+                  <span style="font-size:12px;font-weight:700;color:#24382C;background:#F1EFE6;padding:6px 10px;border-radius:999px">{{ d.label }}</span>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{ apiOn }}">
+            <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:14px">
+              <div style="font-weight:700;font-size:14px;color:#24382C">👤 {{ t.accountTitle }}</div>
+              <sc-if value="{{ hasUser }}">
+                <div style="font-size:12.5px;color:rgba(36,56,44,.65);line-height:1.6;margin:6px 0 12px">{{ accountLine }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button sc-camel-on-click="{{ logout }}" style="height:42px;padding:0 16px;border:0;border-radius:13px;background:#F1EFE6;color:#24382C;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.signOut }}</button>
+                  <button sc-camel-on-click="{{ deleteAccount }}" style="height:42px;padding:0 16px;border:0;border-radius:13px;background:#FBDCE9;color:#A80F52;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.deleteAccount }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noUser }}">
+                <div style="font-size:12.5px;color:rgba(36,56,44,.65);line-height:1.6;margin:6px 0 10px">{{ t.guestNote }}</div>
+                <button sc-camel-on-click="{{ goLanding }}" style="height:42px;padding:0 16px;border:0;border-radius:13px;background:#0FA24C;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.signIn }}</button>
+              </sc-if>
+              <div style="margin-top:12px"><a href="privacy.html" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:700;color:#0B7F3B">{{ t.privacyLink }} ↗</a></div>
+            </div>
+            </sc-if>
+          </div>
+        </sc-if>

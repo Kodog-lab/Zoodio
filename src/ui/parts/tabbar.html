@@ -1,0 +1,16 @@
+      <sc-if value="{{ showTabbar }}" hint-placeholder-val="{{ true }}">
+        <div dir="{{ dir }}" style="flex:none;display:flex;background:#fff;border-top:1px solid rgba(36,56,44,.08);padding:8px 6px 16px">
+          <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="5">
+            <button sc-camel-on-click="{{ tb.go }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;cursor:pointer;font-family:inherit;padding:4px 0">
+              <sc-if value="{{ tb.active }}">
+                <div style="width:52px;height:34px;border-radius:12px;background:#DEF3E5;display:flex;align-items:center;justify-content:center;font-size:21px">{{ tb.icon }}</div>
+                <div style="font-size:10.5px;font-weight:700;color:#0B7F3B">{{ tb.label }}</div>
+              </sc-if>
+              <sc-if value="{{ tb.idle }}">
+                <div style="width:52px;height:34px;display:flex;align-items:center;justify-content:center;font-size:21px;opacity:.55">{{ tb.icon }}</div>
+                <div style="font-size:10.5px;font-weight:600;color:rgba(36,56,44,.5)">{{ tb.label }}</div>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>

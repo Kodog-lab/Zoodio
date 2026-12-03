@@ -1,0 +1,88 @@
+        <sc-if value="{{ isShows }}">
+          <div style="padding:16px 16px 26px">
+            <div style="display:flex;gap:6px;background:#F1EFE6;padding:4px;border-radius:16px;margin-bottom:14px">
+              <sc-if value="{{ showTabA }}">
+                <button style="flex:1;height:44px;border:0;border-radius:13px;background:#24382C;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.tabSchedule }}</button>
+              </sc-if>
+              <sc-if value="{{ showTabAoff }}">
+                <button sc-camel-on-click="{{ setShowTabA }}" style="flex:1;height:44px;border:0;border-radius:13px;background:transparent;color:rgba(36,56,44,.55);font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.tabSchedule }}</button>
+              </sc-if>
+              <sc-if value="{{ showTabB }}">
+                <button style="flex:1;height:44px;border:0;border-radius:13px;background:#24382C;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.tabAwake }}</button>
+              </sc-if>
+              <sc-if value="{{ showTabBoff }}">
+                <button sc-camel-on-click="{{ setShowTabB }}" style="flex:1;height:44px;border:0;border-radius:13px;background:transparent;color:rgba(36,56,44,.55);font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.tabAwake }}</button>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{ showTabA }}">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                  <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:19px;color:#24382C">{{ todayLabel }}</div>
+                  <div style="font-size:11.5px;font-weight:700;color:#0B7F3B;background:#DEF3E5;padding:5px 10px;border-radius:999px">{{ dayTypeLabel }}</div>
+                </div>
+                <sc-for list="{{ schedule }}" as="s" hint-placeholder-count="3">
+                  <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:15px;margin-bottom:11px;box-shadow:0 2px 0 rgba(36,56,44,.05)">
+                    <div style="display:flex;gap:12px;align-items:flex-start">
+                      <div style="width:48px;height:48px;flex:none;border-radius:16px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:24px">{{ s.icon }}</div>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:17px;color:#24382C;line-height:1.3">{{ s.name }}</div>
+                        <div style="font-size:12px;color:rgba(36,56,44,.55);margin-top:2px">📍 {{ s.place }}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                      <sc-for list="{{ s.slots }}" as="r" hint-placeholder-count="2">
+                        <sc-if value="{{ r.next }}">
+                          <div style="display:flex;flex-direction:column;gap:2px;background:#0FA24C;color:#fff;padding:9px 13px;border-radius:14px">
+                            <span style="font-family:Mitr,sans-serif;font-size:16px;line-height:1">{{ r.time }}</span>
+                            <span style="font-size:10.5px;opacity:.9;font-weight:600">{{ r.status }}</span>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ r.past }}">
+                          <div style="display:flex;flex-direction:column;gap:2px;background:#F1EFE6;color:rgba(36,56,44,.4);padding:9px 13px;border-radius:14px">
+                            <span style="font-family:Mitr,sans-serif;font-size:16px;line-height:1;text-decoration:line-through">{{ r.time }}</span>
+                            <span style="font-size:10.5px;font-weight:600">{{ r.status }}</span>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ r.later }}">
+                          <div style="display:flex;flex-direction:column;gap:2px;background:#F1EFE6;color:#24382C;padding:9px 13px;border-radius:14px">
+                            <span style="font-family:Mitr,sans-serif;font-size:16px;line-height:1">{{ r.time }}</span>
+                            <span style="font-size:10.5px;opacity:.6;font-weight:600">{{ r.status }}</span>
+                          </div>
+                        </sc-if>
+                      </sc-for>
+                    </div>
+                    <sc-if value="{{ s.hasNote }}">
+                      <div style="margin-top:11px;font-size:12px;line-height:1.55;color:rgba(36,56,44,.6);background:#F6F4EC;border-radius:13px;padding:10px 12px">{{ s.note }}</div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <div style="border:1.5px dashed rgba(36,56,44,.2);border-radius:20px;padding:16px;text-align:center;background:repeating-linear-gradient(135deg,rgba(36,56,44,.03) 0 8px,transparent 8px 16px)">
+                  <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:rgba(36,56,44,.55);line-height:1.7">{{ t.moreShows }}</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showTabB }}">
+              <div>
+                <div style="background:#24382C;border-radius:20px;padding:14px 16px;color:#fff;margin-bottom:12px">
+                  <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:16px">{{ t.awakeTitle }}</div>
+                  <div style="font-size:12px;opacity:.75;line-height:1.55;margin-top:4px">{{ t.awakeSubtitle }}</div>
+                </div>
+                <sc-for list="{{ animals }}" as="a" hint-placeholder-count="6">
+                  <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:13px;margin-bottom:9px">
+                    <div style="width:48px;height:48px;flex:none;border-radius:16px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:24px">{{ a.icon }}</div>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:700;font-size:15px;color:#24382C">{{ a.name }}</div>
+                      <div style="font-size:11.5px;color:rgba(36,56,44,.55);margin-top:2px">{{ a.best }}</div>
+                    </div>
+                    <sc-if value="{{ a.awake }}"><div style="text-align:center"><div style="font-size:20px">😃</div><div style="font-size:10.5px;font-weight:700;color:#0B7F3B">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.napping }}"><div style="text-align:center"><div style="font-size:20px">😴</div><div style="font-size:10.5px;font-weight:700;color:#9A6A00">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.inside }}"><div style="text-align:center"><div style="font-size:20px">🏠</div><div style="font-size:10.5px;font-weight:700;color:rgba(36,56,44,.5)">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.noAwake }}"><div style="text-align:center;max-width:70px"><div style="font-size:20px">❔</div><div style="font-size:10.5px;font-weight:700;color:rgba(36,56,44,.5);line-height:1.3">{{ a.awakeLabel }}</div></div></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>

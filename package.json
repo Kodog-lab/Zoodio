@@ -4,8 +4,10 @@
   "type": "module",
   "description": "ZOODIO – Khao Kheow Open Zoo mobile web",
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "contract": "node scripts/ui-contract.mjs",
     "dev": "node dev/server.mjs",
-    "test": "node --test --test-reporter=spec tests/api.test.mjs tests/tram-live.test.mjs"
+    "test": "node --test --test-reporter=spec tests/api.test.mjs tests/tram-live.test.mjs tests/build.test.mjs"
   },
   "engines": {
     "node": ">=20"

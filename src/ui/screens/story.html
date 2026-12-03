@@ -1,0 +1,42 @@
+        <sc-if value="{{ isStory }}">
+          <div style="padding:16px 16px 26px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <button sc-camel-on-click="{{ storyBack }}" aria-label="Back" style="border:0;background:#F1EFE6;width:40px;height:40px;border-radius:13px;font-size:17px;cursor:pointer;color:#24382C">←</button>
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:20px;color:#24382C">📖 {{ t.storyMode }}</div>
+            </div>
+            <div style="background:linear-gradient(160deg,#FDF0D6,#F9E2B2);border-radius:26px;padding:18px;display:flex;align-items:center;gap:14px">
+              <div style="width:84px;height:84px;flex:none;border-radius:50%;background:#fff;border:4px solid #F7A81B;display:flex;align-items:center;justify-content:center;font-size:44px">{{ storyIcon }}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:22px;color:#3A2A00;line-height:1.25">{{ storyName }}</div>
+                <div style="font-size:12px;color:#6B4A00;margin-top:3px">{{ storyPlace }}</div>
+                <button sc-camel-on-click="{{ speakStory }}" style="margin-top:10px;height:40px;padding:0 14px;border:0;border-radius:13px;background:#3A2A00;color:#FFD54A;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer">🔊 {{ t.readAloud }}</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+              <sc-for list="{{ storyMsgsView }}" as="m" hint-placeholder-count="4">
+                <sc-if value="{{ m.a }}">
+                  <div style="display:flex;gap:9px;align-items:flex-end">
+                    <div style="width:34px;height:34px;flex:none;border-radius:50%;background:#FDF0D6;display:flex;align-items:center;justify-content:center;font-size:18px">{{ storyIcon }}</div>
+                    <div style="max-width:82%;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px 20px 20px 6px;padding:12px 14px;font-size:15px;line-height:1.65;color:#24382C;text-wrap:pretty">{{ m.text }}</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.me }}">
+                  <div style="display:flex;justify-content:flex-end">
+                    <div style="max-width:78%;background:#0FA24C;color:#fff;border-radius:20px 20px 6px 20px;padding:11px 14px;font-size:14.5px;line-height:1.55">{{ m.text }}</div>
+                  </div>
+                </sc-if>
+              </sc-for>
+              <sc-if value="{{ storyLoading }}"><div style="font-size:13px;color:rgba(36,56,44,.55);padding-left:43px">💭 {{ t.thinking }}</div></sc-if>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:16px">
+              <sc-for list="{{ storyQs }}" as="q" hint-placeholder-count="4">
+                <button sc-camel-on-click="{{ q.ask }}" style="border:1.5px solid #F7A81B;background:#fff;color:#6B4A00;border-radius:999px;padding:9px 13px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">{{ q.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <input value="{{ storyInput }}" sc-camel-on-change="{{ onStoryInput }}" placeholder="{{ t.askMe }}" style="flex:1;min-width:0;height:52px;border:1.5px solid rgba(36,56,44,.14);border-radius:16px;padding:0 14px;font-family:inherit;font-size:15px;color:#24382C;background:#fff;outline:none">
+              <button sc-camel-on-click="{{ sendStory }}" aria-label="Send" style="width:52px;height:52px;flex:none;border:0;border-radius:16px;background:#F7A81B;color:#3A2A00;font-size:20px;cursor:pointer">➤</button>
+            </div>
+            <div style="font-size:11px;color:rgba(36,56,44,.45);line-height:1.5;margin-top:10px">{{ t.storyNote }}</div>
+          </div>
+        </sc-if>

@@ -1,0 +1,87 @@
+
+
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 20px 60px">
+
+  <sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}">
+  <div style="width:min(920px,100%);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div style="max-width:560px">
+      <div style="font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#0FA24C;text-transform:uppercase">Prototype · mobile web</div>
+      <h1 style="margin:8px 0 6px;font-family:Mitr,sans-serif;font-weight:500;font-size:30px;line-height:1.2;color:#24382C">ZOODIO — แอปเที่ยวสวนสัตว์เปิดเขาเขียว</h1>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(36,56,44,.62);text-wrap:pretty">สแกน QR หน้าซุ้มขายบัตรแล้วใช้ได้เลยบนเบราว์เซอร์ ไม่ต้องติดตั้งแอป · ความหนาแน่นและสถานะสัตว์มาจากเจ้าหน้าที่และการเช็คอินจริง (เปิดด้วย ?demo=1 เพื่อดู<b>ข้อมูลจำลอง</b>)</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button sc-camel-on-click="{{ goLanding }}" style="border:1px solid rgba(36,56,44,.18);background:#fff;color:#24382C;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer">หน้าสแกน QR</button>
+      <button sc-camel-on-click="{{ goHome }}" style="border:1px solid rgba(36,56,44,.18);background:#fff;color:#24382C;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer">หน้าสมาชิก</button>
+      <button sc-camel-on-click="{{ goTram }}" style="border:1px solid rgba(36,56,44,.18);background:#fff;color:#24382C;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer">ติดตามรถราง</button>
+      <button sc-camel-on-click="{{ goRoutes }}" style="border:1px solid rgba(36,56,44,.18);background:#fff;color:#24382C;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer">โปรแกรมท่องเที่ยว</button>
+    </div>
+  </div>
+
+  </sc-if>
+  <div style="position:relative;width:414px;height:876px;background:#1D2B22;border-radius:52px;padding:11px;box-shadow:0 30px 60px -20px rgba(29,43,34,.45),0 0 0 1px rgba(255,255,255,.06) inset;flex:none">
+    <div style="position:relative;width:100%;height:100%;background:#F6F4EC;border-radius:42px;overflow:hidden;display:flex;flex-direction:column">
+
+      <div style="height:46px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;background:#fff;font-size:13px;font-weight:600;color:#24382C">
+        <span>{{ clockText }}</span>
+        <span style="display:flex;gap:6px;align-items:center;font-size:11px;letter-spacing:.06em">4G ▮▮▮ 82%</span>
+      </div>
+
+      <sc-if value="{{ isLineOa }}">
+        <div style="flex:none;height:42px;background:#06C755;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;font-size:13.5px"><span style="font-size:16px">✕</span><span>ZOODIO · Khao Kheow Open Zoo</span><span style="font-size:18px;letter-spacing:1px">⋯</span></div>
+      </sc-if>
+<!--#include ui/parts/app-header.html-->
+
+      <div class="zd-scroll" dir="{{ dir }}" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative">
+
+<!--#include ui/screens/landing.html-->
+
+<!--#include ui/screens/otp-login.html-->
+
+<!--#include ui/screens/home.html-->
+
+<!--#include ui/screens/map.html-->
+
+<!--#include ui/screens/settings.html-->
+
+<!--#include ui/screens/story.html-->
+
+<!--#include ui/screens/shows.html-->
+
+<!--#include ui/screens/checkin.html-->
+
+<!--#include ui/screens/rewards.html-->
+
+<!--#include ui/screens/tram.html-->
+
+<!--#include ui/screens/tram-driver.html-->
+
+<!--#include ui/screens/routes.html-->
+
+      </div>
+
+<!--#include ui/parts/tabbar.html-->
+
+<!--#include ui/parts/overlays.html-->
+
+    </div>
+  </div>
+
+  <sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}">
+  <div style="width:min(920px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+    <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
+      <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">สมมติฐานที่ใช้</div>
+      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">ล็อกอินด้วยเบอร์โทร + OTP (เข้าแบบไม่ล็อกอินได้ แต่ไม่สะสมแต้ม) · เช็คอินด้วยการสแกน QR ที่ป้ายหน้าคอก · แต้ม = เช็คอินครบ 3 จุดต่อการมา 1 ครั้ง · มาครบ 3 ครั้ง ได้ส่วนลดค่าเข้า 10%</div>
+    </div>
+    <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
+      <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ข้อมูลจริง vs จำลอง</div>
+      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">รอบพาเหรดเพนกวิน ช้างว่ายน้ำ และ Night Safari ใช้เวลาจริงที่ให้มา · พิกัดหมุด โซน ป้ายรถราง และทางเดินถูกเอาออกทั้งหมด รอเก็บพิกัดจริงใส่ใน assets/app/zoo-geo.js · ตำแหน่งของคุณใช้ GPS จริงเท่านั้น · ความหนาแน่นและสถานะสัตว์ใช้ข้อมูลจากเจ้าหน้าที่/การเช็คอิน ไม่มีข้อมูลจะขึ้นว่า "ยังไม่มีข้อมูล"</div>
+    </div>
+    <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
+      <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ทำต่อได้</div>
+      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">เลย์เอาต์แท็บเล็ต 2 คอลัมน์ · หน้าแอดมินสำหรับเจ้าหน้าที่อัปเดตรอบโชว์/รถราง · สมุดสะสมสติกเกอร์สัตว์สำหรับเด็ก · การแจ้งเตือนก่อนรอบโชว์ 15 นาที</div>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+

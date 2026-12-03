@@ -1,0 +1,66 @@
+        <sc-if value="{{ isRewards }}">
+          <div style="padding:16px 16px 26px">
+            <div style="border-radius:26px;padding:20px;background:linear-gradient(150deg,#EE1C79 0%,#C2135C 100%);color:#fff">
+              <div style="font-size:12.5px;opacity:.85;font-weight:600">{{ t.myPoints }}</div>
+              <div style="display:flex;align-items:flex-end;gap:8px;margin-top:2px">
+                <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:46px;line-height:1">{{ points }}</div>
+                <div style="font-size:14px;opacity:.9;padding-bottom:8px">{{ t.points }}</div>
+              </div>
+              <div style="margin-top:14px;background:rgba(255,255,255,.16);border-radius:16px;padding:13px;font-size:12.5px;line-height:1.6">{{ rewardHint }}</div>
+            </div>
+
+            <sc-if value="{{ hasOpenCoupon }}">
+              <div role="dialog" aria-label="{{ openCoupon.name }}" style="margin-top:14px;background:#fff;border:2px solid #EE1C79;border-radius:24px;padding:18px;text-align:center">
+                <div style="font-size:30px">{{ openCoupon.icon }}</div>
+                <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:18px;color:#24382C;margin-top:4px">{{ openCoupon.name }}</div>
+                <canvas ref="{{ setCouponQr }}" width="240" height="240" style="width:180px;height:180px;margin:12px auto 6px;display:block"></canvas>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:2px;color:#24382C">{{ openCoupon.code }}</div>
+                <div style="font-size:12px;color:rgba(36,56,44,.6);margin-top:6px;line-height:1.5">{{ openCoupon.meta }}</div>
+                <div style="font-size:12.5px;color:#24382C;margin-top:8px;line-height:1.5">{{ t.showStaff }}</div>
+                <button sc-camel-on-click="{{ closeCoupon }}" style="margin-top:12px;height:42px;padding:0 22px;border:0;border-radius:13px;background:#F1EFE6;color:#24382C;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">{{ t.close }}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ hasMyCoupons }}">
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:18px;color:#24382C;margin:18px 0 10px">{{ t.myCoupons }}</div>
+              <sc-for list="{{ myCoupons }}" as="m" hint-placeholder-count="2">
+                <button sc-camel-on-click="{{ m.open }}" style="display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:12px 14px;margin-bottom:9px;cursor:pointer;font-family:inherit;text-align:start;opacity:{{ m.opacity }}">
+                  <div style="font-size:24px">{{ m.icon }}</div>
+                  <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px;color:#24382C">{{ m.name }}</div><div style="font-size:11.5px;color:rgba(36,56,44,.55);font-family:ui-monospace,Menlo,monospace">{{ m.code }} · {{ m.state }}</div></div>
+                  <div style="font-size:18px;color:#EE1C79">›</div>
+                </button>
+              </sc-for>
+            </sc-if>
+            <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:18px;color:#24382C;margin:18px 0 10px">{{ t.couponTitle }}</div>
+            <sc-for list="{{ coupons }}" as="c" hint-placeholder-count="4">
+              <div style="display:flex;gap:0;background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;overflow:hidden;margin-bottom:11px;box-shadow:0 2px 0 rgba(36,56,44,.05)">
+                <div style="width:86px;flex:none;background:#F6F4EC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:2px dashed rgba(36,56,44,.15)">
+                  <div style="font-size:26px">{{ c.icon }}</div>
+                  <div style="font-family:Mitr,sans-serif;font-size:17px;color:#EE1C79;line-height:1">{{ c.off }}</div>
+                </div>
+                <div style="flex:1;min-width:0;padding:13px 14px">
+                  <div style="font-weight:700;font-size:14.5px;color:#24382C;line-height:1.35">{{ c.name }}</div>
+                  <div style="font-size:11.5px;color:rgba(36,56,44,.55);margin-top:3px;line-height:1.5">{{ c.cond }}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px">
+                    <div style="font-size:11.5px;font-weight:700;color:rgba(36,56,44,.5)">{{ c.costLabel }}</div>
+                    <sc-if value="{{ c.ready }}">
+                      <button sc-camel-on-click="{{ c.redeem }}" style="border:0;height:40px;padding:0 18px;border-radius:13px;background:#EE1C79;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer">{{ t.redeem }}</button>
+                    </sc-if>
+                    <sc-if value="{{ c.locked }}">
+                      <button style="border:0;height:40px;padding:0 18px;border-radius:13px;background:#F1EFE6;color:rgba(36,56,44,.4);font-family:inherit;font-weight:700;font-size:13.5px">🔒 {{ c.lockLabel }}</button>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+
+            <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:22px;padding:16px;margin-top:6px">
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:16px;color:#24382C;margin-bottom:8px">{{ t.howTitle }}</div>
+              <sc-for list="{{ howSteps }}" as="h" hint-placeholder-count="3">
+                <div style="display:flex;gap:11px;align-items:flex-start;padding:8px 0">
+                  <div style="width:26px;height:26px;flex:none;border-radius:9px;background:#DEF3E5;color:#0B7F3B;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ h.n }}</div>
+                  <div style="font-size:13px;line-height:1.55;color:rgba(36,56,44,.75)">{{ h.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>

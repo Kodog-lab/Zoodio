@@ -1,0 +1,48 @@
+        <sc-if value="{{ isLanding }}">
+          <div style="min-height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px 30px;background:linear-gradient(180deg,#0FA24C 0%,#0B8B41 58%,#0A7A3A 100%)">
+            <div>
+              <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);color:#fff;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600">✅ {{ t.scanOk }}</div>
+              <div style="margin-top:26px;font-size:15px;color:rgba(255,255,255,.82);font-weight:500">{{ t.welcome }}</div>
+              <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:44px;line-height:1.05;color:#fff;margin-top:2px">ZOODIO</div>
+              <div style="font-size:14px;color:rgba(255,255,255,.86);margin-top:6px;line-height:1.6;max-width:280px">{{ t.landingSub }}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;margin:26px 0">
+              <div style="display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.13);border-radius:18px;padding:14px 16px">
+                <div style="width:42px;height:42px;flex:none;border-radius:13px;background:#F7A81B;display:flex;align-items:center;justify-content:center;font-size:21px">🗺️</div>
+                <div style="color:#fff"><div style="font-weight:700;font-size:14.5px">{{ t.f1t }}</div><div style="font-size:12px;opacity:.8;line-height:1.5">{{ t.f1s }}</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.13);border-radius:18px;padding:14px 16px">
+                <div style="width:42px;height:42px;flex:none;border-radius:13px;background:#EE1C79;display:flex;align-items:center;justify-content:center;font-size:21px">🐧</div>
+                <div style="color:#fff"><div style="font-weight:700;font-size:14.5px">{{ t.f2t }}</div><div style="font-size:12px;opacity:.8;line-height:1.5">{{ t.f2s }}</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.13);border-radius:18px;padding:14px 16px">
+                <div style="width:42px;height:42px;flex:none;border-radius:13px;background:#29A9E0;display:flex;align-items:center;justify-content:center;font-size:21px">🎁</div>
+                <div style="color:#fff"><div style="font-weight:700;font-size:14.5px">{{ t.f3t }}</div><div style="font-size:12px;opacity:.8;line-height:1.5">{{ t.f3s }}</div></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button sc-camel-on-click="{{ goGuestMap }}" style="width:100%;height:60px;border:0;border-radius:18px;background:#F7A81B;color:#3A2A00;font-family:Mitr,sans-serif;font-weight:500;font-size:18px;cursor:pointer;box-shadow:0 6px 0 #C98800;display:flex;align-items:center;justify-content:center;gap:10px"><span>🗺️</span>{{ t.guestMap }}</button>
+              <div style="display:flex;align-items:center;gap:10px;margin:8px 0 2px;color:rgba(255,255,255,.8);font-size:12px;font-weight:600"><div style="flex:1;height:1px;background:rgba(255,255,255,.25)"></div>{{ t.orLogin }}<div style="flex:1;height:1px;background:rgba(255,255,255,.25)"></div></div>
+              <sc-if value="{{ apiOn }}">
+                <div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.13);border-radius:14px;padding:11px 12px">
+                  <button sc-camel-on-click="{{ toggleConsent }}" role="checkbox" aria-checked="{{ consentAria }}" aria-label="{{ t.consentText }}" style="width:26px;height:26px;flex:none;border-radius:8px;border:2px solid #fff;background:{{ consentBoxBgLanding }};color:#0B7F3B;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;cursor:pointer;padding:0">{{ consentTick }}</button>
+                  <div style="font-size:12px;line-height:1.55;color:#fff">{{ t.consentText }} <a href="privacy.html" target="_blank" rel="noopener" style="color:#FFE3A3;font-weight:700">{{ t.privacyLink }}</a></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ isLineOa }}">
+                <button sc-camel-on-click="{{ loginLine }}" style="width:100%;height:56px;border:0;border-radius:16px;background:#06C755;color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px"><span style="background:#fff;color:#06C755;font-family:Arial,sans-serif;font-size:10px;font-weight:800;padding:4px 6px;border-radius:7px">LINE</span>{{ t.lineOneTap }}</button>
+              </sc-if>
+              <sc-if value="{{ isWechat }}">
+                <button sc-camel-on-click="{{ loginWechat }}" style="width:100%;height:56px;border:0;border-radius:16px;background:#07C160;color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px"><span style="font-size:20px">💬</span>{{ t.wechatLogin }}</button>
+              </sc-if>
+              <sc-if value="{{ notWechat }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <button sc-camel-on-click="{{ loginGoogle }}" style="height:54px;border:0;border-radius:16px;background:#fff;color:#24382C;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px"><span style="width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(36,56,44,.15);display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#4285F4">G</span>Google</button>
+                <button sc-camel-on-click="{{ loginLine }}" style="height:54px;border:0;border-radius:16px;background:#06C755;color:#fff;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px"><span style="background:#fff;color:#06C755;font-family:Arial,sans-serif;font-size:9px;font-weight:800;padding:4px 5px;border-radius:7px">LINE</span>LINE</button>
+              </div>
+              </sc-if>
+              <button sc-camel-on-click="{{ goOtp }}" style="width:100%;height:48px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer">📱 {{ t.loginPhone }}</button>
+              <div style="text-align:center;font-size:11.5px;color:rgba(255,255,255,.7);line-height:1.5">{{ t.guestNote }}</div>
+            </div>
+          </div>
+        </sc-if>

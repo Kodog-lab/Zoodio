@@ -1,0 +1,16 @@
+      <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px 12px;background:#fff;border-bottom:1px solid rgba(36,56,44,.07)">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:34px;height:34px;border-radius:11px;background:#24382C;display:flex;align-items:center;justify-content:center;font-size:18px">🐘</div>
+          <div>
+            <div style="font-family:Mitr,sans-serif;font-weight:500;font-size:16px;line-height:1;color:#24382C;letter-spacing:.01em">ZOODIO</div>
+            <div style="font-size:9.5px;line-height:1.4;color:rgba(36,56,44,.5)">{{ t.zooName }}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex:none">
+          <button sc-camel-on-click="{{ toggleLang }}" aria-label="Language" style="display:flex;align-items:center;gap:6px;border:0;background:#F1EFE6;height:40px;padding:0 12px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:700;color:#24382C;cursor:pointer;max-width:118px"><span style="font-size:16px">🌐</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ langName }}</span><span style="font-size:10px;opacity:.5">▼</span></button>
+          <button sc-camel-on-click="{{ goSettings }}" aria-label="{{ t.settings }}" style="width:40px;height:40px;border:0;border-radius:50%;background:#F1EFE6;font-size:17px;cursor:pointer">⚙️</button>
+          <sc-if value="{{ isWechat }}">
+            <div style="display:flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.12);border-radius:999px;background:rgba(255,255,255,.95)"><span style="padding:0 9px;font-size:15px;font-weight:800;letter-spacing:1px;color:#111;line-height:1">···</span><span style="width:1px;height:18px;background:rgba(0,0,0,.15)"></span><span style="padding:0 9px;display:flex"><span style="width:16px;height:16px;border-radius:50%;border:2px solid #111;display:flex;align-items:center;justify-content:center"><span style="width:5px;height:5px;border-radius:50%;background:#111"></span></span></span></div>
+          </sc-if>
+        </div>
+      </div>

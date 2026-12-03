@@ -1,0 +1,102 @@
+      <sc-if value="{{ flashOn }}">
+        <div style="position:absolute;inset:0;z-index:2600;pointer-events:none;border:10px solid #F7A81B;border-radius:42px;background:rgba(247,168,27,.12);animation:zdflash .35s ease-in-out 4 both"></div>
+      </sc-if>
+      <sc-if value="{{ deafCaption }}">
+        <div style="position:absolute;left:12px;right:12px;top:100px;z-index:2601;background:#111;color:#fff;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.45;display:flex;gap:10px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)"><span style="font-size:22px">🧏</span>{{ captionText }}</div>
+      </sc-if>
+      <sc-if value="{{ hasToast }}">
+        <div style="position:absolute;left:16px;right:16px;bottom:104px;background:#24382C;color:#fff;border-radius:20px;padding:15px 16px;box-shadow:0 12px 30px rgba(0,0,0,.28);display:flex;gap:12px;align-items:center;animation:zdpop .2s ease-out">
+          <div style="width:42px;height:42px;flex:none;border-radius:14px;background:#0FA24C;display:flex;align-items:center;justify-content:center;font-size:22px">{{ toast.icon }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:14.5px">{{ toast.title }}</div>
+            <div style="font-size:12px;opacity:.8;line-height:1.5;margin-top:1px">{{ toast.body }}</div>
+          </div>
+          <button sc-camel-on-click="{{ clearToast }}" style="border:0;background:rgba(255,255,255,.14);width:32px;height:32px;border-radius:11px;color:#fff;font-size:14px;cursor:pointer">✕</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ langOpen }}">
+        <div sc-camel-on-click="{{ toggleLang }}" style="position:absolute;inset:0;z-index:3000;background:rgba(29,43,34,.28)"></div>
+        <div class="zd-scroll" style="position:absolute;top:104px;right:14px;width:272px;max-height:640px;overflow-y:auto;z-index:3001;background:#fff;border-radius:22px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.25);animation:zdpop .15s ease-out">
+          <div style="font-size:11.5px;font-weight:700;color:rgba(36,56,44,.5);padding:8px 10px 6px">🌐 Language · ภาษา</div>
+          <sc-for list="{{ langs }}" as="l" hint-placeholder-count="5">
+            <button sc-camel-on-click="{{ l.pick }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;border-radius:14px;padding:12px 12px;font-family:inherit;cursor:pointer" style-hover="background:#F6F4EC">
+              <span style="font-size:15px;font-weight:600;color:#24382C">{{ l.name }}</span>
+              <sc-if value="{{ l.on }}"><span style="width:24px;height:24px;border-radius:50%;background:#0FA24C;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center">✓</span></sc-if>
+              <sc-if value="{{ l.off }}"><span style="font-size:11px;font-weight:700;color:rgba(36,56,44,.35);font-family:ui-monospace,Menlo,monospace">{{ l.code }}</span></sc-if>
+            </button>
+          </sc-for>
+          <div style="border-top:1px solid rgba(36,56,44,.08);margin:6px 4px 0;padding:12px 6px 6px">
+            <div style="font-size:11.5px;font-weight:700;color:rgba(36,56,44,.5);margin-bottom:9px">🌍 {{ t.moreLangs }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ moreLangs }}" as="m" hint-placeholder-count="12">
+                <sc-if value="{{ m.on }}"><span style="font-size:12.5px;font-weight:700;color:#fff;background:#0FA24C;padding:7px 10px;border-radius:999px">{{ m.label }}</span></sc-if>
+                <sc-if value="{{ m.off }}"><button sc-camel-on-click="{{ m.pick }}" style="font-size:12.5px;font-weight:600;color:#24382C;background:#F1EFE6;border:0;padding:7px 10px;border-radius:999px;cursor:pointer;font-family:inherit">{{ m.label }}</button></sc-if>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px">
+              <input value="{{ customLang }}" sc-camel-on-change="{{ onCustomLang }}" placeholder="{{ t.typeLang }}" style="flex:1;min-width:0;height:44px;border:1.5px solid rgba(36,56,44,.14);border-radius:13px;padding:0 11px;font-family:inherit;font-size:13px;color:#24382C;outline:none">
+              <button sc-camel-on-click="{{ pickCustomLang }}" style="height:44px;padding:0 15px;border:0;border-radius:13px;background:#24382C;color:#fff;font-weight:700;font-family:inherit;font-size:13px;cursor:pointer">{{ t.go }}</button>
+            </div>
+            <sc-if value="{{ xLoading }}"><div style="margin-top:10px;font-size:12px;color:#0B7F3B;font-weight:700;line-height:1.5">⏳ {{ xLoadingText }}</div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasZonePop }}">
+        <div sc-camel-on-click="{{ closeZonePop }}" style="position:absolute;inset:0;z-index:2400;background:rgba(29,43,34,.5)"></div>
+        <div style="position:absolute;inset:0;z-index:2400;pointer-events:none;overflow:hidden">
+          <sc-for list="{{ zp.confetti }}" as="c" hint-placeholder-count="0">
+            <span style="position:absolute;top:60px;left:{{ c.left }};width:{{ c.w }};height:{{ c.h }};background:{{ c.color }};border-radius:3px;font-size:22px;line-height:1;animation:zdconf {{ c.dur }} cubic-bezier(.3,.6,.5,1) {{ c.delay }} both">{{ c.e }}</span>
+          </sc-for>
+        </div>
+        <div dir="{{ dir }}" role="dialog" style="position:absolute;left:18px;right:18px;top:110px;z-index:2401;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:zdzoom .6s cubic-bezier(.34,1.56,.64,1) both, zdglow 2.4s ease-in-out .6s infinite">
+          <div style="position:relative;overflow:hidden;background:{{ zp.bg }};padding:26px 20px 22px;color:#fff">
+            <div style="position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:zdshine 1.6s ease-in-out .4s 2"></div>
+            <sc-for list="{{ zp.stars }}" as="s" hint-placeholder-count="0">
+              <span style="position:absolute;left:{{ s.left }};top:{{ s.top }};font-size:{{ s.size }};color:#FFF3B0;animation:zdtwinkle {{ s.dur }} ease-in-out {{ s.delay }} infinite">✦</span>
+            </sc-for>
+            <div style="position:relative;display:flex;gap:10px">
+              <sc-for list="{{ zp.emojiList }}" as="e" hint-placeholder-count="3">
+                <span style="font-size:50px;line-height:1;display:inline-block;animation:zdbounce 1.1s ease-in-out {{ e.delay }} infinite">{{ e.e }}</span>
+              </sc-for>
+            </div>
+            <div style="position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;margin-top:16px;background:rgba(255,255,255,.2);padding:5px 11px;border-radius:999px">📍 {{ t.welcomeZone }}</div>
+            <div style="position:relative;font-family:Mitr,sans-serif;font-weight:500;font-size:34px;line-height:1.1;margin-top:6px;text-shadow:0 3px 0 rgba(0,0,0,.2)">{{ zp.name }}</div>
+            <sc-if value="{{ zp.hasBadge }}"><div style="position:relative;margin-top:8px;font-size:12.5px;font-weight:700;color:#1B1240;background:#FFE36E;display:inline-block;padding:5px 11px;border-radius:999px">{{ zp.badge }}</div></sc-if>
+          </div>
+          <div style="padding:18px 20px 20px">
+            <div style="font-size:14px;line-height:1.6;color:#24382C">{{ zp.sub }}</div>
+            <div style="font-size:12px;font-weight:700;color:rgba(36,56,44,.5);margin-top:14px">{{ t.inThisZone }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+              <sc-for list="{{ zp.animals }}" as="a" hint-placeholder-count="2">
+                <button sc-camel-on-click="{{ a.open }}" style="display:flex;align-items:center;gap:7px;border:0;background:#F1EFE6;border-radius:14px;padding:10px 13px;font-family:inherit;font-size:13.5px;font-weight:700;color:#24382C;cursor:pointer"><span style="font-size:19px">{{ a.icon }}</span>{{ a.name }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px">
+              <sc-if value="{{ zp.hasStory }}"><button sc-camel-on-click="{{ zp.story }}" style="flex:1;height:54px;border:0;border-radius:17px;background:#24382C;color:#fff;font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer">📖 {{ t.listen }}</button></sc-if>
+              <button sc-camel-on-click="{{ closeZonePop }}" style="flex:1;height:54px;border:1.5px solid rgba(36,56,44,.15);border-radius:17px;background:#fff;color:#24382C;font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer">{{ t.continue }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ voiceOn }}">
+        <button sc-camel-on-click="{{ startListen }}" aria-label="{{ t.voiceMode }}" style="position:absolute;right:16px;bottom:100px;z-index:2200;width:66px;height:66px;border-radius:50%;border:4px solid #111;background:#F7A81B;font-size:28px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)">🎤</button>
+      </sc-if>
+      <sc-if value="{{ voiceSheet }}">
+        <div sc-camel-on-click="{{ closeVoice }}" style="position:absolute;inset:0;z-index:2300;background:rgba(0,0,0,.5)"></div>
+        <div dir="{{ dir }}" role="dialog" aria-live="polite" style="position:absolute;left:0;right:0;bottom:0;z-index:2301;background:#111;color:#FFD54A;border-radius:28px 28px 0 0;padding:20px 18px 28px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:54px;height:54px;flex:none;border-radius:50%;background:#F7A81B;color:#111;font-size:25px;display:flex;align-items:center;justify-content:center">🎤</div>
+            <div style="font-family:Mitr,sans-serif;font-size:20px;line-height:1.35">{{ voiceStatus }}</div>
+          </div>
+          <sc-if value="{{ hasHeard }}"><div style="margin-top:14px;font-size:17px;color:#fff;background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px">“{{ heard }}”</div></sc-if>
+          <div style="font-size:13.5px;color:rgba(255,255,255,.75);margin:18px 0 8px">{{ t.trySay }}</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ voiceCmds }}" as="c" hint-placeholder-count="5">
+              <button sc-camel-on-click="{{ c.run }}" style="min-height:54px;border:2px solid #FFD54A;background:transparent;color:#FFD54A;border-radius:16px;font-size:16.5px;font-weight:700;text-align:start;padding:10px 16px;font-family:inherit;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>

@@ -2,7 +2,7 @@
 // ใช้:  node dev/server.mjs   แล้วเปิด http://localhost:8888
 // ค่าตั้งต้นสำหรับเครื่องนักพัฒนาอยู่ด้านล่าง เขียนทับได้ด้วยไฟล์ .env.local (KEY=VALUE ทีละบรรทัด)
 import http from "node:http";
-import { promises as fs, readFileSync, existsSync } from "node:fs";
+import { promises as fs, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +27,19 @@ if (existsSync(envFile)) {
 for (const [k, v] of Object.entries(defaults)) if (process.env[k] === undefined) process.env[k] = v;
 
 const { handle } = await import("../netlify/functions/api.mjs");
+// ประกอบ public/index.html จาก src/ ใหม่ทุกครั้งที่เปิดหน้า — แก้ไฟล์ใน src/ แล้วกดรีเฟรชได้เลย
+const { build, OUT } = await import("../scripts/build.mjs");
+function rebuild() {
+  try {
+    const html = build();
+    if (!existsSync(OUT) || readFileSync(OUT, "utf8") !== html) writeFileSync(OUT, html);
+    return null;
+  } catch (e) {
+    console.error("[build] " + e.message);
+    return e.message;
+  }
+}
+rebuild();
 const tram = (await import("../netlify/functions/tram.mjs")).default;
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
@@ -57,6 +70,10 @@ http
       if (url.pathname.startsWith("/api/")) return send(res, await handle(await toRequest(req, port)));
       let p = decodeURIComponent(url.pathname);
       if (p === "/") p = "/index.html";
+      if (p === "/index.html") {
+        const err = rebuild();
+        if (err) { res.writeHead(500, { "content-type": "text/plain; charset=utf-8" }); return res.end("ประกอบหน้าไม่สำเร็จ (scripts/build.mjs):\n" + err); }
+      }
       const file = path.join(webRoot, p);
       if (!file.startsWith(webRoot + path.sep)) { res.writeHead(403); return res.end(); }
       const data = await fs.readFile(file);
