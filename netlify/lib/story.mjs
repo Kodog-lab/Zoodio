@@ -16,6 +16,16 @@ export const setStoryClientFactory = (f) => { clientFactory = f; };
 
 const LANGS = ["Thai", "English", "Simplified Chinese", "Russian", "Arabic", "Japanese", "Korean", "Vietnamese", "Lao", "Khmer", "Burmese", "Malay", "Indonesian", "Hindi", "French", "German", "Spanish", "Italian", "Portuguese", "Turkish", "Hebrew"];
 
+// นิสัยของสัตว์แต่ละตัวในโหมดคุยกับเด็ก (ให้ตรงกับเสียง ANIMAL_VOICE ใน public/index.html)
+const PERSONA = {
+  moodeng: "Your personality: a bouncy, cheeky baby pygmy hippo who loves splashing and snacks; you start with a happy little sound like 'Pop!'. In Thai you call yourself หนู.",
+  penguin: "Your personality: a cheerful, chatty penguin speaking for your whole waddle (use 'we'); you love fish and showing off your swimming.",
+  elephant: "Your personality: a gentle, patient big friend who is proud of your clever trunk and loves water play.",
+  tiger: "Your personality: you act a little fierce with a 'Grr!' but you are really friendly and reassuring, never scary.",
+  lemur: "Your personality: a playful, curious lemur who loves sunbathing and chatting with your troop.",
+  africa: "Your personality: a calm, kind giraffe who looks at everything from up high and speaks softly.",
+};
+
 export function buildRequest(body) {
   const place = placeById(str(body.placeId, 30));
   if (!place || !STORY_PLACES.includes(place.id)) throw new HttpError(400, "bad_place");
@@ -40,9 +50,13 @@ export function buildRequest(body) {
       .filter((m) => m.content);
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") throw new HttpError(400, "bad_input");
     if (msgs[0].role !== "user") msgs.unshift({ role: "user", content: "Please tell me about yourself." });
+    const persona = PERSONA[place.id] || "";
+    const thaiStyle = lang === "Thai"
+      ? " In Thai, sound like a cute cartoon animal: friendly end particles such as นะ, จ้า or เลย, and playful sound words (for example งั่ม ๆ, จ๋อม, เตาะแตะ) where they fit naturally."
+      : "";
     return {
       max_tokens: 2000,
-      system: `You are ${place.en}, an animal living at Khao Kheow Open Zoo in Chonburi, Thailand. Talk in the first person to a child aged 5-10. Answer in ${lang} in 2-3 short, warm, simple sentences. Stay factual about your species; if you are not sure, say so kindly. Keep the conversation about animals, nature and the zoo, and gently steer back if asked about anything else. Use at most one emoji.`,
+      system: `You are ${place.en}, an animal living at Khao Kheow Open Zoo in Chonburi, Thailand. Talk in the first person to a child aged 5-10. ${persona} Answer in ${lang} in 2-3 short, warm, playful sentences that are fun to hear read aloud.${thaiStyle} Stay factual about your species; if you are not sure, say so kindly. Keep the conversation about animals, nature and the zoo, and gently steer back if asked about anything else. Use at most one emoji.`,
       messages: msgs,
       parse: "text",
     };
