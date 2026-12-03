@@ -19,6 +19,9 @@ export function normalizePhone(input) {
   return "+66" + d;
 }
 
+// OTP_TEST_NUMBERS = "0800000001,0800000002" (ไม่ตั้ง = ไม่มีเบอร์ทดสอบ)
+const testNumbers = () => (process.env.OTP_TEST_NUMBERS || "").split(",").map(normalizePhone).filter(Boolean);
+
 export async function otpRequest(req) {
   const body = await readJson(req);
   const phone = normalizePhone(body.phone);
@@ -30,10 +33,12 @@ export async function otpRequest(req) {
   const code = otpCode();
   const s = await openStore("otp");
   await s.setJSON(ph, { codeHash: sha256(code + "|" + ph), exp: Date.now() + OTP_TTL_SEC * 1000, tries: 0 });
-  await sendSms(phone, `รหัสเข้าสู่ระบบ ZOODIO: ${code} (ใช้ได้ 5 นาที) ห้ามบอกรหัสนี้กับผู้อื่น`);
+  // เบอร์ทดสอบ (OTP_TEST_NUMBERS) ไม่ส่ง SMS แต่แสดงรหัสบนหน้าจอ — ใช้ทดสอบบนเว็บจริงก่อนมีผู้ให้บริการ SMS
+  const isTestNumber = testNumbers().includes(phone);
+  if (!isTestNumber) await sendSms(phone, `รหัสเข้าสู่ระบบ ZOODIO: ${code} (ใช้ได้ 5 นาที) ห้ามบอกรหัสนี้กับผู้อื่น`);
   const res = { ok: true, expiresInSec: OTP_TTL_SEC };
-  // โหมดพัฒนาเท่านั้น: ส่งรหัสกลับมาให้ทดสอบได้โดยไม่ต้องมี SMS จริง
-  if (process.env.ZOODIO_DEV === "1" && process.env.OTP_DEV_ECHO === "1") res.devCode = code;
+  // โหมดพัฒนาในเครื่อง หรือเบอร์ทดสอบ: ส่งรหัสกลับมาให้ทดสอบได้โดยไม่ต้องมี SMS จริง
+  if (isTestNumber || (process.env.ZOODIO_DEV === "1" && process.env.OTP_DEV_ECHO === "1")) res.devCode = code;
   return json(res);
 }
 

@@ -86,6 +86,25 @@ test("OTP: รหัสผิด / ไม่ยินยอม / ผิดเก
   assert.equal(locked.body.error, "otp_too_many_tries");
 });
 
+test("OTP เบอร์ทดสอบบนเว็บจริง: เบอร์ในรายการได้รหัสบนจอ เบอร์อื่นไม่ได้", async () => {
+  const saved = { ZOODIO_DEV: process.env.ZOODIO_DEV, OTP_DEV_ECHO: process.env.OTP_DEV_ECHO, SMS_PROVIDER: process.env.SMS_PROVIDER };
+  delete process.env.ZOODIO_DEV; delete process.env.OTP_DEV_ECHO; delete process.env.SMS_PROVIDER; // เหมือน production ที่ยังไม่มี SMS
+  process.env.OTP_TEST_NUMBERS = "080-000-0001, 0800000002";
+  try {
+    const t = await api("POST", "/api/auth/otp/request", { body: { phone: "+66800000001" } });
+    assert.equal(t.status, 200, JSON.stringify(t.body));
+    assert.match(t.body.devCode, /^\d{6}$/);
+    const v = await api("POST", "/api/auth/otp/verify", { body: { phone: "0800000001", code: t.body.devCode, consent: true } });
+    assert.equal(v.status, 200);
+    const other = await api("POST", "/api/auth/otp/request", { body: { phone: "0812223333" } });
+    assert.equal(other.status, 500); // ไม่มีผู้ให้บริการ SMS
+    assert.equal(other.body.devCode, undefined);
+  } finally {
+    delete process.env.OTP_TEST_NUMBERS;
+    for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v;
+  }
+});
+
 test("OTP: เบอร์ไม่ถูกต้อง", async () => {
   const r = await api("POST", "/api/auth/otp/request", { body: { phone: "123" } });
   assert.equal(r.body.error, "bad_phone");

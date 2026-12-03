@@ -58,8 +58,8 @@ zoodio/
 │     ├─ ratelimit.mjs             กันการกดถี่
 │     ├─ sms.mjs                   ส่ง SMS (Twilio / webhook)
 │     └─ http.mjs                  ตัวช่วยอ่าน/ตอบ HTTP
-├─ tests/                          ③ เทสอัตโนมัติ 32 ข้อ
-│  ├─ api.test.mjs                 ระบบ server ทั้งหมด (24 ข้อ)
+├─ tests/                          ③ เทสอัตโนมัติ 33 ข้อ
+│  ├─ api.test.mjs                 ระบบ server ทั้งหมด (25 ข้อ)
 │  └─ tram-live.test.mjs           เครื่องคำนวณรถราง (8 ข้อ)
 ├─ dev/server.mjs                  ④ เซิร์ฟเวอร์ทดสอบในเครื่อง (npm run dev)
 ├─ archive/tram-react-standalone/  ⑤ รถรางรุ่นแรก (React) เก็บไว้อ้างอิง ไม่ได้ใช้แล้ว
@@ -113,6 +113,7 @@ prompt สร้างที่ server ทั้งหมด (client ส่ง�
 | `ANTHROPIC_API_KEY` | ถ้าเปิด AI | |
 | `STORY_DAILY_LIMIT` | – | ค่าเริ่มต้น 2000 |
 | `CHECKIN_REQUIRE_GPS` | – | `1` = บังคับส่งตำแหน่งตอนเช็คอิน |
+| `OTP_TEST_NUMBERS` | – | เบอร์ทดสอบคั่นด้วย `,` — ไม่ส่ง SMS แต่แสดงรหัสบนจอ (ใช้ทดสอบก่อนมี SMS จริง ใครรู้เบอร์นี้ก็เข้าบัญชีทดสอบได้ ลบออกก่อนเปิดใช้จริง) |
 | `SITE_URL` | – | โดเมนจริง (ใช้สร้างลิงก์ป้าย QR ถ้าไม่ตั้งใช้ URL ของ Netlify) |
 
 ห้ามตั้ง `ZOODIO_DEV` หรือ `OTP_DEV_ECHO` บน production (จะเปิดรหัส OTP ให้เห็นบนหน้าจอ)
