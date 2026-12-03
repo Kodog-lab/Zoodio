@@ -64,31 +64,45 @@ export function buildRequest(body) {
   throw new HttpError(400, "bad_mode");
 }
 
-export async function story(req) {
-  await rateLimit("story-ip:" + clientIp(req), 40, 3600);
-  await rateLimit("story-day:" + dayKey(), Number(process.env.STORY_DAILY_LIMIT || 2000), 86400);
-  const r = buildRequest(await readJson(req, 30000));
+export { LANGS };
+
+// เพดานรวมต่อวันของทุกการเรียก AI (เรื่องเล่า + แปลภาษา) — คุมค่าใช้จ่าย
+export const countDailyAi = () => rateLimit("story-day:" + dayKey(), Number(process.env.STORY_DAILY_LIMIT || 2000), 86400);
+
+// เรียก Claude แล้วคืนข้อความ (ใช้ร่วมกันทั้งเรื่องเล่าและแปลภาษา)
+export async function askClaude({ system, messages, max_tokens }) {
   const client = await clientFactory();
   const msg = await client.beta.messages.create({
     model: MODEL,
-    max_tokens: r.max_tokens,
+    max_tokens,
     output_config: { effort: "low" },
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: r.system,
-    messages: r.messages,
+    system,
+    messages,
   });
   if (msg.stop_reason === "refusal") throw new HttpError(422, "ai_declined");
   const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   if (!text) throw new HttpError(502, "ai_empty");
-  if (r.parse === "array") {
-    try {
-      const arr = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
-      if (!Array.isArray(arr) || !arr.every((x) => typeof x === "string")) throw new Error();
-      return json({ paragraphs: arr });
-    } catch {
-      throw new HttpError(502, "ai_bad_format");
-    }
+  return text;
+}
+
+export function parseStringArray(text, expectLen) {
+  try {
+    const arr = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
+    if (!Array.isArray(arr) || !arr.every((x) => typeof x === "string")) throw new Error();
+    if (expectLen != null && arr.length !== expectLen) throw new Error();
+    return arr;
+  } catch {
+    throw new HttpError(502, "ai_bad_format");
   }
+}
+
+export async function story(req) {
+  await rateLimit("story-ip:" + clientIp(req), 40, 3600);
+  await countDailyAi();
+  const r = buildRequest(await readJson(req, 30000));
+  const text = await askClaude(r);
+  if (r.parse === "array") return json({ paragraphs: parseStringArray(text) });
   return json({ text });
 }

@@ -4,6 +4,7 @@ import { otpRequest, otpVerify, oauthStart, oauthCallback } from "../lib/auth.mj
 import { getMe, checkin, redeem, deleteMe } from "../lib/member.mjs";
 import { getLive } from "../lib/live.mjs";
 import { story } from "../lib/story.mjs";
+import { translateUi } from "../lib/i18n.mjs";
 import {
   staffLogin, staffLookup, staffUseCoupon, staffSetCrowd, staffSetAnimal, staffSetShow, staffSetNotice, staffSigns, staffAudit,
 } from "../lib/staff.mjs";
@@ -19,6 +20,7 @@ const routes = [
   ["POST", /^\/api\/checkin$/, checkin],
   ["POST", /^\/api\/redeem$/, redeem],
   ["POST", /^\/api\/story$/, story],
+  ["POST", /^\/api\/translate$/, translateUi],
   ["GET", /^\/api\/staff\/login$/, staffLogin],
   ["GET", /^\/api\/staff\/lookup$/, staffLookup],
   ["POST", /^\/api\/staff\/use$/, staffUseCoupon],
@@ -52,5 +54,5 @@ export async function handle(req) {
 export default handle;
 
 export const config = {
-  path: ["/api/live", "/api/auth/*", "/api/me", "/api/checkin", "/api/redeem", "/api/story", "/api/staff/*"],
+  path: ["/api/live", "/api/auth/*", "/api/me", "/api/checkin", "/api/redeem", "/api/story", "/api/translate", "/api/staff/*"],
 };

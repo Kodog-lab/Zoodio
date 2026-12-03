@@ -3784,6 +3784,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
                 <button sc-camel-on-click="{{ goMap }}" style="border:0;background:transparent;color:#0FA24C;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer">{{ t.openMap }} →</button>
               </div>
               <div style="font-size:11.5px;color:rgba(36,56,44,.5);margin-bottom:12px">{{ t.updatedAt }} {{ clockText }}</div>
+              <sc-if value="{{ noCrowdData }}"><div role="status" style="font-size:12.5px;line-height:1.55;color:rgba(36,56,44,.65);background:#F6F4EC;border-radius:14px;padding:11px 13px">👥 {{ t.crowdNoneAll }}</div></sc-if>
               <sc-for list="{{ topCrowd }}" as="p" hint-placeholder-count="3">
                 <div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid rgba(36,56,44,.07)">
                   <div style="width:36px;height:36px;flex:none;border-radius:12px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;font-size:18px">{{ p.icon }}</div>
@@ -3863,6 +3864,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
                   <sc-if value="{{ sel.low }}"><div style="font-size:12px;font-weight:700;color:#0B7F3B;background:#DEF3E5;padding:8px 12px;border-radius:999px">👥 {{ sel.crowdLabel }}</div></sc-if>
                   <sc-if value="{{ sel.mid }}"><div style="font-size:12px;font-weight:700;color:#9A6A00;background:#FDF0D6;padding:8px 12px;border-radius:999px">👥 {{ sel.crowdLabel }}</div></sc-if>
                   <sc-if value="{{ sel.high }}"><div style="font-size:12px;font-weight:700;color:#C2135C;background:#FBDCE9;padding:8px 12px;border-radius:999px">👥 {{ sel.crowdLabel }}</div></sc-if>
+                  <sc-if value="{{ sel.noCrowd }}"><div style="font-size:12px;font-weight:700;color:rgba(36,56,44,.6);background:#F1EFE6;padding:8px 12px;border-radius:999px">👥 {{ sel.crowdLabel }}</div></sc-if>
                   <div style="font-size:12px;font-weight:700;color:#24382C;background:#F1EFE6;padding:8px 12px;border-radius:999px">{{ sel.awakeLabel }}</div>
                 </div>
                 <div style="margin-top:10px;font-size:12.5px;line-height:1.6;color:rgba(36,56,44,.7)">{{ sel.tip }}</div>
@@ -4123,9 +4125,10 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
                       <div style="font-weight:700;font-size:15px;color:#24382C">{{ a.name }}</div>
                       <div style="font-size:11.5px;color:rgba(36,56,44,.55);margin-top:2px">{{ a.best }}</div>
                     </div>
-                    <sc-if value="{{ a.awake }}"><div style="text-align:center"><div style="font-size:20px">😃</div><div style="font-size:10.5px;font-weight:700;color:#0B7F3B">{{ a.stateLabel }}</div></div></sc-if>
-                    <sc-if value="{{ a.napping }}"><div style="text-align:center"><div style="font-size:20px">😴</div><div style="font-size:10.5px;font-weight:700;color:#9A6A00">{{ a.stateLabel }}</div></div></sc-if>
-                    <sc-if value="{{ a.inside }}"><div style="text-align:center"><div style="font-size:20px">🏠</div><div style="font-size:10.5px;font-weight:700;color:rgba(36,56,44,.5)">{{ a.stateLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.awake }}"><div style="text-align:center"><div style="font-size:20px">😃</div><div style="font-size:10.5px;font-weight:700;color:#0B7F3B">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.napping }}"><div style="text-align:center"><div style="font-size:20px">😴</div><div style="font-size:10.5px;font-weight:700;color:#9A6A00">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.inside }}"><div style="text-align:center"><div style="font-size:20px">🏠</div><div style="font-size:10.5px;font-weight:700;color:rgba(36,56,44,.5)">{{ a.awakeLabel }}</div></div></sc-if>
+                    <sc-if value="{{ a.noAwake }}"><div style="text-align:center;max-width:70px"><div style="font-size:20px">❔</div><div style="font-size:10.5px;font-weight:700;color:rgba(36,56,44,.5);line-height:1.3">{{ a.awakeLabel }}</div></div></sc-if>
                   </div>
                 </sc-for>
               </div>
@@ -4414,6 +4417,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
                             <sc-if value="{{ r.low }}"><span style="font-size:11px;font-weight:700;color:#0B7F3B;background:#DEF3E5;padding:5px 9px;border-radius:999px">{{ r.crowdLabel }}</span></sc-if>
                             <sc-if value="{{ r.mid }}"><span style="font-size:11px;font-weight:700;color:#9A6A00;background:#FDF0D6;padding:5px 9px;border-radius:999px">{{ r.crowdLabel }}</span></sc-if>
                             <sc-if value="{{ r.high }}"><span style="font-size:11px;font-weight:700;color:#C2135C;background:#FBDCE9;padding:5px 9px;border-radius:999px">{{ r.crowdLabel }}</span></sc-if>
+                            <sc-if value="{{ r.noCrowd }}"><span style="font-size:11px;font-weight:700;color:rgba(36,56,44,.6);background:#F1EFE6;padding:5px 9px;border-radius:999px">{{ r.crowdLabel }}</span></sc-if>
                             <span style="font-size:11px;font-weight:700;color:rgba(36,56,44,.6);background:#F1EFE6;padding:5px 9px;border-radius:999px">{{ r.awakeLabel }}</span>
                           </div>
                         </div>
@@ -5120,6 +5124,13 @@ class Component extends DCLogic {
   // ===== Backend: สมาชิกจริง / เช็คอินด้วย QR ป้าย / คูปอง / ข้อมูลสดจากพนักงาน / เรื่องเล่า AI =====
   // ทำงานเมื่อหน้าเว็บเปิดผ่าน server ที่มี /api (Netlify หรือ dev/server.mjs) — ไม่งั้นแอปเป็นโหมดเดโมเหมือนเดิม
   S4 = {
+    langUnsupported: { th: 'ยังไม่รองรับภาษานี้ ลองเลือกจากรายการ', en: 'This language isn’t supported yet — pick one from the list', zh: '暂不支持该语言，请从列表中选择' },
+    crowdNone: { th: 'ยังไม่มีข้อมูล', en: 'No data yet', zh: '暂无数据' },
+    crowdNoneAll: { th: 'ยังไม่มีข้อมูลความหนาแน่นตอนนี้ — จะแสดงเมื่อเจ้าหน้าที่อัปเดตหรือมีคนเช็คอิน', en: 'No crowd data right now — it appears when staff update it or visitors check in', zh: '暂无人流数据——工作人员更新或有游客打卡后显示' },
+    awakeNone: { th: 'ยังไม่มีรายงาน', en: 'Not reported yet', zh: '暂无报告' },
+    awakeNoneTip: { th: 'เจ้าหน้าที่ยังไม่ได้อัปเดตสถานะตอนนี้ ดูช่วงเวลาที่มักเห็นตัวด้านบนประกอบได้', en: 'Keepers haven’t updated this yet — check the usual viewing hours above.', zh: '饲养员尚未更新状态，可参考上方常见观赏时间。' },
+    awakeLiveSubtitle: { th: 'อัปเดตจากเจ้าหน้าที่ดูแลสัตว์ · จุดที่ยังไม่มีรายงานจะขึ้นว่า "ยังไม่มีรายงาน"', en: 'Updated by keepers · spots without a report say "Not reported yet"', zh: '由饲养员更新 · 未报告的点显示“暂无报告”' },
+    awakeSubNone: { th: 'ยังไม่มีรายงานสถานะสัตว์ตอนนี้', en: 'No animal status reported yet', zh: '暂无动物状态报告' },
     noGeo: { th: 'ยังไม่มีพิกัดจุดนี้', en: 'No map position yet', zh: '暂无位置信息' },
     needGps: { th: 'เปิดตำแหน่ง (GPS) เพื่อดูระยะทาง', en: 'Turn on location to see distance', zh: '开启定位以查看距离' },
     gpsHow: { th: 'อนุญาตให้เว็บนี้ใช้ตำแหน่งในการตั้งค่าเบราว์เซอร์ แล้วกด 📍 อีกครั้ง', en: 'Allow location for this site in your browser settings, then tap 📍 again', zh: '请在浏览器设置中允许本网站使用定位，然后再点 📍' },
@@ -5724,7 +5735,7 @@ class Component extends DCLogic {
     else if (s === 'rewards') txt = T.myPoints + ' ' + v.points + '. ' + v.coupons.filter(c => c.ready).map(c => c.name).join(', ');
     else if (s === 'story') txt = v.storyMsgsView.map(m => m.text).join(' ');
     else if (s === 'map' && this.state.navActive) txt = v.navNowText + '. ' + v.navRemainMin;
-    else txt = T.crowdNow + ': ' + v.topCrowd.map(p => p.name + ' ' + p.crowdLabel).join(', ');
+    else txt = v.topCrowd.length ? T.crowdNow + ': ' + v.topCrowd.map(p => p.name + ' ' + p.crowdLabel).join(', ') : this.L10(this.S4.crowdNoneAll);
     this.speak(txt, true);
   }
   flash(text) {
@@ -5789,7 +5800,7 @@ class Component extends DCLogic {
   }
   allEn() {
     const set = new Set(), add = o => { if (o && o.en) set.add(o.en); };
-    Object.values(this.S).forEach(add); Object.values(this.TPL).forEach(add);
+    Object.values(this.S).forEach(add); Object.values(this.TPL).forEach(add); Object.values(this.S4).forEach(add);
     this.PLACES.concat(this.SERVICES, this.TRAM).forEach(p => add(p.n));
     this.SERVICES.forEach(s => add(s.info));
     this.SHOWS.forEach(s => { add(s.n); add(s.note); });
@@ -5805,19 +5816,27 @@ class Component extends DCLogic {
     const key = 'x:' + code;
     this.xmeta[key] = { english, label, bcp };
     if (this.state.xl[key]) { this.setState({ lang: key, langOpen: false }); return; }
-    const ai = this.ai();
-    if (!ai) { this.toast('⚠️', this.L10(this.S.translateFail), this.L10(this.S.translateOffline)); return; }
+    // แปลผ่าน Claude ในหน้า artifact ถ้ามี ไม่งั้นผ่าน server (/api/translate ซึ่งเก็บผลแปลไว้ให้คนต่อไป)
+    const ai = this.ai(), viaApi = !ai && this.state.api;
+    if (!ai && !viaApi) { this.toast('⚠️', this.L10(this.S.translateFail), this.L10(this.S.translateOffline)); return; }
     this.setState({ xLoading: label });
     const all = this.allEn(), chunks = [];
     for (let i = 0; i < all.length; i += 25) chunks.push(all.slice(i, i + 25));
     const parse = txt => { const s = txt.indexOf('['), e = txt.lastIndexOf(']'); if (s < 0 || e < s) throw new Error('no json'); return JSON.parse(txt.slice(s, e + 1)); };
-    const ask = c => ai.complete({ max_tokens: 4000, messages: [{ role: 'user', content: 'Translate every item of this JSON array from English into ' + english + ' for the interface of a family-friendly zoo app (Khao Kheow Open Zoo, Thailand). Keep placeholders such as {n} {p} {a} {b} exactly; keep emoji, numbers and times; keep ZOODIO, QR, GPS, LINE, Google, WeChat and Flying Parade unchanged. Reply with ONLY a JSON array of exactly ' + c.length + ' strings in the same order, no markdown.\n\n' + JSON.stringify(c) }] }).then(parse);
-    const map = {}; let ok = 0;
-    await Promise.all(chunks.map(async c => {
-      for (let t = 0; t < 2; t++) {
-        try { const arr = await ask(c); c.forEach((en, i) => { if (typeof arr[i] === 'string' && arr[i].trim()) { map[en] = arr[i]; ok++; } }); return; } catch (e) {}
-      }
-    }));
+    const ask = c => viaApi
+      ? window.ZoodioApi.call('POST', '/api/translate', { lang: english, strings: c }).then(d => d.strings)
+      : ai.complete({ max_tokens: 4000, messages: [{ role: 'user', content: 'Translate every item of this JSON array from English into ' + english + ' for the interface of a family-friendly zoo app (Khao Kheow Open Zoo, Thailand). Keep placeholders such as {n} {p} {a} {b} exactly; keep emoji, numbers and times; keep ZOODIO, QR, GPS, LINE, Google, WeChat and Flying Parade unchanged. Reply with ONLY a JSON array of exactly ' + c.length + ' strings in the same order, no markdown.\n\n' + JSON.stringify(c) }] }).then(parse);
+    const map = {}; let ok = 0, unsupported = false;
+    // ส่งทีละ 4 ชุดพร้อมกัน ไม่ยิงทั้งหมดในครั้งเดียว
+    for (let i = 0; i < chunks.length && !unsupported; i += 4) {
+      await Promise.all(chunks.slice(i, i + 4).map(async c => {
+        for (let t = 0; t < 2; t++) {
+          try { const arr = await ask(c); c.forEach((en, j) => { if (typeof arr[j] === 'string' && arr[j].trim()) { map[en] = arr[j]; ok++; } }); return; }
+          catch (e) { if (e && e.code === 'bad_lang') { unsupported = true; return; } if (e && (e.code === 'rate_limited' || e.code === 'ai_not_configured')) return; }
+        }
+      }));
+    }
+    if (unsupported) { this.setState({ xLoading: null }); this.toast('⚠️', this.L10(this.S4.langUnsupported), english); return; }
     if (!ok) { this.setState({ xLoading: null }); this.toast('⚠️', this.L10(this.S.translateFail), ''); return; }
     this.setState(s => ({ xl: Object.assign({}, s.xl, { [key]: map }), lang: key, xLoading: null, langOpen: false, customLang: '' }));
   }
@@ -6065,7 +6084,8 @@ class Component extends DCLogic {
   crowd(p) {
     const lv = this.state.live && this.state.live.crowd && this.state.live.crowd[p.id];
     if (lv) return lv.level; // ค่าจริงจากพนักงาน หรือประมาณจากจำนวนเช็คอิน
-    const t = this.state.tick;
+    if (this.state.api) return null; // เว็บจริง: ไม่มีข้อมูล = บอกว่าไม่มี (ไม่แสดงตัวเลขจำลอง)
+    const t = this.state.tick; // โหมดเดโมเท่านั้น: ตัวเลขจำลอง
     const h = this.mins() / 60;
     const peak = Math.max(0, 1 - Math.abs(h - 12) / 5);
     const jit = ((Math.sin(t * 0.7 + p.base) + Math.sin(t * 0.31 + p.base * 7)) * 11);
@@ -6079,12 +6099,14 @@ class Component extends DCLogic {
   awakeOf(p) {
     const la = this.state.live && this.state.live.animals && this.state.live.animals[p.id];
     if (la) return la.status; // สถานะที่เจ้าหน้าที่ดูแลสัตว์ตั้งไว้
-    const h = this.mins() / 60;
+    if (this.state.api) return 'unknown'; // เว็บจริง: ยังไม่มีรายงาน
+    const h = this.mins() / 60; // โหมดเดโมเท่านั้น: จำลองตามช่วงเวลา
     if (h < p.wake[0] || h > p.wake[1]) return 'inside';
     const nap = Math.sin(h * 1.3 + p.base) > 0.72;
     return nap ? 'napping' : 'awake';
   }
   awakeLabel(k) {
+    if (k === 'unknown') return this.L10(this.S4.awakeNone);
     const m = { awake: { th: 'ตื่นแล้ว', en: 'Awake', zh: '醒着' }, napping: { th: 'กำลังงีบ', en: 'Napping', zh: '在午睡' }, inside: { th: 'อยู่ในโรงเรือน', en: 'Indoors', zh: '在室内' } };
     return this.L10(m[k]);
   }
@@ -6298,12 +6320,12 @@ class Component extends DCLogic {
   }
 
   pinIcon(p) {
-    const v = this.crowd(p), k = this.lvlKey(v), c = this.lvlColor(k);
+    const v = this.crowd(p), k = v == null ? 'none' : this.lvlKey(v), c = v == null ? '#8E9C93' : this.lvlColor(k);
     const on = this.state.sel === p.id;
     const sz = on ? 50 : 42;
     return window.L.divIcon({
       className: '',
-      html: '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#fff;border:3px solid ' + c + ';box-shadow:0 3px 9px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:' + (on ? 24 : 20) + 'px;position:relative"><span>' + p.icon + '</span><span style="position:absolute;bottom:-5px;right:-5px;background:' + c + ';color:#fff;font:700 9px/1 sans-serif;padding:3px 5px;border-radius:8px;border:2px solid #fff">' + v + '</span></div>',
+      html: '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#fff;border:3px solid ' + c + ';box-shadow:0 3px 9px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:' + (on ? 24 : 20) + 'px;position:relative"><span>' + p.icon + '</span><span style="position:absolute;bottom:-5px;right:-5px;background:' + c + ';color:#fff;font:700 9px/1 sans-serif;padding:3px 5px;border-radius:8px;border:2px solid #fff">' + (v == null ? '–' : v) + '</span></div>',
       iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2]
     });
   }
@@ -6399,6 +6421,7 @@ class Component extends DCLogic {
     const st = this.state, T = {};
     Object.keys(this.S).forEach(k => { T[k] = this.L10(this.S[k]); });
     Object.keys(this.S4).forEach(k => { if (!(k in T)) T[k] = this.L10(this.S4[k]); });
+    if (st.api) T.awakeSubtitle = this.L10(this.S4.awakeLiveSubtitle); // เว็บจริงไม่ใช่ข้อมูลจำลองแล้ว
     const d = this.simDate();
     const pad = n => (n < 10 ? '0' + n : '' + n);
     const clockText = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -6406,15 +6429,15 @@ class Component extends DCLogic {
     const weekend = this.isWeekend();
 
     const places = this.PLACES.map(p => {
-      const v = this.crowd(p), k = this.lvlKey(v), a = this.awakeOf(p);
+      const v = this.crowd(p), k = v == null ? 'none' : this.lvlKey(v), a = this.awakeOf(p);
       const zl = { 1: { th: 'โซน 1', en: 'Zone 1', zh: '1区' }, 2: { th: 'โซน 2', en: 'Zone 2', zh: '2区' }, 3: { th: 'พื้นที่บริการ', en: 'Services', zh: '服务区' }, 4: { th: 'พื้นที่อนุรักษ์', en: 'Conservation', zh: '保育区' } }[p.zone];
       return {
         id: p.id, icon: p.icon, name: this.L10(p.n), zoneLabel: this.L10(zl), v,
-        low: k === 'low', mid: k === 'mid', high: k === 'high', crowdLabel: this.lvlLabel(k),
-        awakeLabel: this.awakeLabel(a), awake: a === 'awake', napping: a === 'napping', inside: a === 'inside',
+        low: k === 'low', mid: k === 'mid', high: k === 'high', noCrowd: k === 'none', crowdLabel: k === 'none' ? this.L10(this.S4.crowdNone) : this.lvlLabel(k),
+        awakeLabel: this.awakeLabel(a), awake: a === 'awake', napping: a === 'napping', inside: a === 'inside', noAwake: a === 'unknown',
         walk: this.walkLabel(p.ll),
         best: this.F('best', { a: pad(p.wake[0]) + ':00', b: pad(p.wake[1]) + ':00' }),
-        tip: this.L10(a === 'awake' ? { th: 'ตอนนี้เห็นตัวชัด เหมาะกับการถ่ายรูปมาก', en: 'Out and visible right now — good time for photos.', zh: '现在露面清楚，适合拍照。' } : a === 'napping' ? { th: 'กำลังงีบอยู่ ลองแวะจุดใกล้ ๆ ก่อนแล้วค่อยวนกลับ', en: 'Napping now — try a nearby stop and swing back.', zh: '正在午睡，可先逛附近再回来。' } : { th: 'ยังไม่ปล่อยออกส่วนแสดง เช็กรอบอีกครั้งภายหลัง', en: 'Not on exhibit yet — check again later.', zh: '尚未放出展区，请稍后再看。' })
+        tip: this.L10(a === 'unknown' ? this.S4.awakeNoneTip : a === 'awake' ? { th: 'ตอนนี้เห็นตัวชัด เหมาะกับการถ่ายรูปมาก', en: 'Out and visible right now — good time for photos.', zh: '现在露面清楚，适合拍照。' } : a === 'napping' ? { th: 'กำลังงีบอยู่ ลองแวะจุดใกล้ ๆ ก่อนแล้วค่อยวนกลับ', en: 'Napping now — try a nearby stop and swing back.', zh: '正在午睡，可先逛附近再回来。' } : { th: 'ยังไม่ปล่อยออกส่วนแสดง เช็กรอบอีกครั้งภายหลัง', en: 'Not on exhibit yet — check again later.', zh: '尚未放出展区，请稍后再看。' })
       };
     });
     const byId = {}; places.forEach(p => { byId[p.id] = p; p.hasStory = !!this.STORIES[p.id] && !this.isEmbed(); p.storyLabel = this.F('storyBtn', { p: p.name }); p.openStory = this.openStory(p.id); });
@@ -6422,7 +6445,8 @@ class Component extends DCLogic {
     this.SERVICES.forEach(s => { byId[s.id] = { id: s.id, icon: s.icon, name: this.L10(s.n), zoneLabel: svcName[s.type], walk: this.walkLabel(s.ll), low: false, mid: false, high: false, crowdLabel: '', awakeLabel: T.openHours, tip: this.L10(s.info), hasStory: false, storyLabel: '', openStory: () => {} }; });
 
     const cnt = { low: 0, mid: 0, high: 0 };
-    places.forEach(p => { cnt[p.low ? 'low' : p.mid ? 'mid' : 'high']++; });
+    places.forEach(p => { if (!p.noCrowd) cnt[p.low ? 'low' : p.mid ? 'mid' : 'high']++; });
+    const crowdKnown = places.filter(p => !p.noCrowd);
 
     const liveShows = (st.live && st.live.shows) || {};
     const schedule = this.SHOWS.map(s => {
@@ -6515,9 +6539,10 @@ class Component extends DCLogic {
         : this.F('rewardMore', { n: 3 - st.visits }),
       checkinSub: this.F('checkinSub', { n: done.length }),
       tramSub: ts.none ? tramStatusText : ts.atStop >= 0 ? T.tramAtStop + ' ' + this.L10(ts.from.n) : this.F('tramSub', { n: tramNextMin, p: this.L10(ts.to.n) }),
-      awakeSub: this.F('awakeSub', { n: places.filter(p => p.awake).length }),
+      awakeSub: places.every(p => p.noAwake) ? this.L10(this.S4.awakeSubNone) : this.F('awakeSub', { n: places.filter(p => p.awake).length }),
       upcoming: up,
-      topCrowd: places.slice().sort((a, b) => b.v - a.v).slice(0, 4),
+      topCrowd: crowdKnown.slice().sort((a, b) => b.v - a.v).slice(0, 4),
+      hasCrowdData: crowdKnown.length > 0, noCrowdData: crowdKnown.length === 0,
       cntLow: cnt.low, cntMid: cnt.mid, cntHigh: cnt.high,
       zoneChips: [1, 2, 3, 4].map(z => ({
         label: this.L10(zoneNames[z]), color: this.ZONE_POLYS.find(p => p.z === z).c,
@@ -6581,7 +6606,7 @@ class Component extends DCLogic {
           isWalk: false, isStop: true, icon: r.p.icon, name: byId[r.p.id].name,
           clock: pad(Math.floor((now + r.at) / 60) % 24) + ':' + pad((now + r.at) % 60),
           dwellLabel: T.planStay + ' ' + r.dwell + ' ' + T.planMinUnit,
-          crowdLabel: byId[r.p.id].crowdLabel, low: byId[r.p.id].low, mid: byId[r.p.id].mid, high: byId[r.p.id].high,
+          crowdLabel: byId[r.p.id].crowdLabel, low: byId[r.p.id].low, mid: byId[r.p.id].mid, high: byId[r.p.id].high, noCrowd: byId[r.p.id].noCrowd,
           awakeLabel: byId[r.p.id].awakeLabel
         }),
       planTight: plan.tight, planOk: !plan.tight && !plan.noGeo, planNoGeo: !!plan.noGeo,

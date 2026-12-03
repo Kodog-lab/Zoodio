@@ -410,6 +410,29 @@ test("story: ยังไม่ตั้ง ANTHROPIC_API_KEY → 503", async ()
   assert.equal(r.status, 503);
 });
 
+// ---------- แปลภาษาเพิ่มเติม ----------
+test("translate: รับเฉพาะภาษาในรายการ, จำกัดขนาด, ผลแปลถูกเก็บไว้ไม่เรียก AI ซ้ำ", async () => {
+  let calls = 0;
+  setStoryClientFactory(async () => ({
+    beta: { messages: { create: async (p) => {
+      calls++;
+      const items = JSON.parse(p.messages[0].content.slice(p.messages[0].content.indexOf("[")));
+      return { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(items.map((s) => "JP:" + s)) }] };
+    } } },
+  }));
+  const bad = await api("POST", "/api/translate", { body: { lang: "Klingon", strings: ["Hello"] } });
+  assert.equal(bad.body.error, "bad_lang");
+  const tooMany = await api("POST", "/api/translate", { body: { lang: "Japanese", strings: Array(31).fill("x") } });
+  assert.equal(tooMany.body.error, "bad_input");
+  const r1 = await api("POST", "/api/translate", { body: { lang: "Japanese", strings: ["Open map", "{n} min"] } });
+  assert.equal(r1.status, 200, JSON.stringify(r1.body));
+  assert.deepEqual(r1.body.strings, ["JP:Open map", "JP:{n} min"]);
+  assert.equal(r1.body.cached, false);
+  const r2 = await api("POST", "/api/translate", { body: { lang: "Japanese", strings: ["Open map", "{n} min"] } });
+  assert.equal(r2.body.cached, true);
+  assert.equal(calls, 1, "ครั้งที่สองต้องมาจาก cache");
+});
+
 // ---------- รถราง ----------
 test("tram: คนขับส่งตำแหน่ง, คนทั่วไปอ่านได้, รหัสผิด/นอกสวนไม่ผ่าน", async () => {
   const post = (tok, b) => tram(new Request(BASE + "/api/tram", { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify(b) }));
