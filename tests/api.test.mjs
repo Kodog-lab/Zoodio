@@ -306,6 +306,23 @@ test("OAuth LINE: start → callback → ได้ session (จำลองเ�
   }
 });
 
+test("OAuth LINE: ชวนเพิ่มเพื่อน OA (bot_prompt) ตาม LINE_BOT_PROMPT, Google ไม่มี", async () => {
+  Object.assign(process.env, { LINE_CHANNEL_ID: "123", LINE_CHANNEL_SECRET: "line-secret", GOOGLE_CLIENT_ID: "g", GOOGLE_CLIENT_SECRET: "gs" });
+  const botPrompt = async (provider) => new URL((await handle(call("GET", `/api/auth/oauth/${provider}/start?consent=1`))).headers.get("location")).searchParams.get("bot_prompt");
+  try {
+    assert.equal(await botPrompt("line"), "normal"); // ค่าเริ่มต้น
+    process.env.LINE_BOT_PROMPT = "aggressive";
+    assert.equal(await botPrompt("line"), "aggressive");
+    process.env.LINE_BOT_PROMPT = "off";
+    assert.equal(await botPrompt("line"), null);
+    process.env.LINE_BOT_PROMPT = "weird";
+    assert.equal(await botPrompt("line"), null);
+    assert.equal(await botPrompt("google"), null);
+  } finally {
+    for (const k of ["LINE_CHANNEL_ID", "LINE_CHANNEL_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "LINE_BOT_PROMPT"]) delete process.env[k];
+  }
+});
+
 // ---------- AI เล่าเรื่อง ----------
 test("story: สร้าง prompt ที่ server, เรียก Claude ด้วยโมเดล/พารามิเตอร์ที่ถูกต้อง", async () => {
   let sent;

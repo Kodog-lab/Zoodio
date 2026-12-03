@@ -5150,6 +5150,8 @@ class Component extends DCLogic {
     ai_not_configured: { th: 'ระบบ AI ยังไม่เปิดใช้', en: 'AI is not set up yet', zh: 'AI 尚未开通' },
     ai_declined: { th: 'ลองถามเรื่องอื่นเกี่ยวกับสัตว์นะ', en: 'Try asking something else about animals', zh: '换个关于动物的问题吧' },
     access_denied: { th: 'ยกเลิกการเข้าสู่ระบบ', en: 'Sign-in was cancelled', zh: '已取消登录' },
+    cancelled: { th: 'ยกเลิกการเข้าสู่ระบบ', en: 'Sign-in was cancelled', zh: '已取消登录' },
+    bad_state: { th: 'หมดเวลาเข้าสู่ระบบ ลองกดใหม่อีกครั้ง', en: 'Sign-in timed out — please try again', zh: '登录超时，请重试' },
     generic: { th: 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง', en: 'Something went wrong — please try again', zh: '出错了，请重试' }
   };
   t4(k, v) { let s = this.L10(this.S4[k]); Object.keys(v || {}).forEach(x => { s = s.split('{' + x + '}').join(v[x]); }); return s; }

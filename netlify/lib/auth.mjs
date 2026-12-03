@@ -103,7 +103,14 @@ export async function oauthStart(req, provider) {
   const state = signToken({ t: "o", p: provider, n: nonce, c: 1 }, 600);
   const redirectUri = `${siteUrl(req)}/api/auth/oauth/${provider}/callback`;
   const auth = new URL(p.authorize);
-  auth.search = new URLSearchParams({ response_type: "code", client_id: p.clientId, redirect_uri: redirectUri, scope: p.scope, state }).toString();
+  const params = { response_type: "code", client_id: p.clientId, redirect_uri: redirectUri, scope: p.scope, state };
+  // LINE: ชวนเพิ่มเพื่อน LINE OA ระหว่างล็อกอิน (ต้องผูก OA กับ LINE Login channel ก่อน ไม่งั้น LINE จะไม่แสดง)
+  //   LINE_BOT_PROMPT = normal (ค่าเริ่มต้น: มีช่องติ๊กเพิ่มเพื่อนในหน้ายินยอม) | aggressive (เปิดหน้าชวนเพิ่มเพื่อนหลังยินยอม) | off
+  if (provider === "line") {
+    const bp = (process.env.LINE_BOT_PROMPT || "normal").toLowerCase();
+    if (bp === "normal" || bp === "aggressive") params.bot_prompt = bp;
+  }
+  auth.search = new URLSearchParams(params).toString();
   return redirect(auth.toString(), {
     "set-cookie": `${cookieName}=${nonce}; Path=/api/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
   });

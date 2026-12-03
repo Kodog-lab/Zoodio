@@ -34,7 +34,7 @@ Unpacked from the shared claude.ai artifact and extended with a real backend (Ne
 | `netlify/functions/api.mjs` | `/api/*` ทั้งหมด (ยกเว้นรถราง) |
 | `netlify/functions/tram.mjs` | `/api/tram` |
 | `netlify/lib/*.mjs` | โค้ดฝั่ง server: auth, member, staff, live, story, store, crypto, ratelimit, sms |
-| `tests/` | เทส 31 ข้อ (API 23 + รถราง 8) |
+| `tests/` | เทส 32 ข้อ (API 24 + รถราง 8) |
 | `dev/server.mjs` | เซิร์ฟเวอร์สำหรับพัฒนาในเครื่อง |
 
 ## ระบบที่มี
@@ -71,7 +71,8 @@ prompt สร้างที่ server ทั้งหมด (client ส่ง�
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | ถ้าใช้ twilio | |
 | `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_TOKEN` | ถ้าใช้ webhook | ผู้ให้บริการ SMS ไทยที่รับ JSON `{to, text}` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ถ้าเปิด Google | redirect URI: `https://<โดเมน>/api/auth/oauth/google/callback` |
-| `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET` | ถ้าเปิด LINE | callback URL: `https://<โดเมน>/api/auth/oauth/line/callback` |
+| `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET` | ถ้าเปิด LINE | callback URL: `https://<โดเมน>/api/auth/oauth/line/callback` · channel ต้องเป็น Published |
+| `LINE_BOT_PROMPT` | – | ชวนเพิ่มเพื่อน LINE OA ตอนล็อกอิน: `normal` (ค่าเริ่มต้น: ช่องติ๊กในหน้ายินยอม) · `aggressive` (หน้าชวนเพิ่มเพื่อนหลังยินยอม) · `off` — ต้องผูก OA กับ LINE Login channel ก่อน (Linked LINE Official Account) |
 | `ANTHROPIC_API_KEY` | ถ้าเปิด AI | |
 | `STORY_DAILY_LIMIT` | – | ค่าเริ่มต้น 2000 |
 | `CHECKIN_REQUIRE_GPS` | – | `1` = บังคับส่งตำแหน่งตอนเช็คอิน |
