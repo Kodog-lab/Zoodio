@@ -7,9 +7,15 @@
 import { openStore } from "../lib/store.mjs";
 import { json, num } from "../lib/http.mjs";
 import { safeEqual } from "../lib/crypto.mjs";
+import { zooBounds } from "../lib/catalog.mjs";
 
-// กรอบพื้นที่สวนสัตว์ — ปัดตำแหน่งที่ผิดปกติทิ้ง
-const ZOO_BOUNDS = { minLat: 13.195, maxLat: 13.235, minLng: 101.035, maxLng: 101.085 };
+// ปัดตำแหน่งที่อยู่นอกกรอบสวนสัตว์ทิ้ง (กรอบจาก zoo-geo.js + เผื่อขอบ ~500 ม.) — ยังไม่มีกรอบ = รับทุกพิกัดที่ถูกรูปแบบ
+const MARGIN_DEG = 0.005;
+function outsideZoo(lat, lng) {
+  const b = zooBounds();
+  if (!b) return false;
+  return lat < b[0][0] - MARGIN_DEG || lat > b[1][0] + MARGIN_DEG || lng < b[0][1] - MARGIN_DEG || lng > b[1][1] + MARGIN_DEG;
+}
 const STALE_MS = 120 * 1000; // ตรงกับ CONFIG.staleSec ใน public/assets/app/tram-live.js
 
 function tramIdFromToken(req) {
@@ -53,9 +59,8 @@ export default async (req) => {
     const lat = num(body.lat);
     const lng = num(body.lng);
     const accuracy = num(body.accuracy);
-    if (lat == null || lng == null) return json({ error: "lat/lng required" }, 400);
-    const b = ZOO_BOUNDS;
-    if (lat < b.minLat || lat > b.maxLat || lng < b.minLng || lng > b.maxLng) return json({ error: "outside zoo", tramId }, 422);
+    if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: "lat/lng required" }, 400);
+    if (outsideZoo(lat, lng)) return json({ error: "outside zoo", tramId }, 422);
     if (accuracy != null && accuracy > 100) return json({ error: "gps too inaccurate", tramId }, 422);
 
     await store.setJSON(tramId, {

@@ -41,6 +41,13 @@ async function login(phone = "0812345678") {
 }
 const STAFF = "staff-token-aaaaaaaaaaaa";
 
+// ใส่พิกัดทดสอบใน zoo-geo ชั่วคราว (ไฟล์จริงยังว่าง) แล้วคืนค่าเดิม
+async function withGeo(patch, fn) {
+  const saved = globalThis.ZOODIO_GEO;
+  globalThis.ZOODIO_GEO = { ...saved, ...patch };
+  try { return await fn(); } finally { globalThis.ZOODIO_GEO = saved; }
+}
+
 beforeEach(() => { useMemoryStore(); });
 
 // ---------- รูปแบบเบอร์โทร ----------
@@ -144,13 +151,29 @@ test("QR ป้าย: ลายเซ็นถูกต้องเท่าน
   assert.equal(parseSignCode("ZD1.ticket.AAAAAAAAAAAA"), null); // จุดที่ไม่มีป้ายเช็คอิน
 });
 
+test("API เช็คอิน: จุดที่ยังไม่มีพิกัด ไม่ตรวจระยะ / บังคับ GPS ยังใช้ได้", async () => {
+  const { token } = await login();
+  const noGeo = await api("POST", "/api/checkin", { token, body: { code: signCode("lemur"), lat: 13.75, lng: 100.5 } });
+  assert.equal(noGeo.status, 200);
+  process.env.CHECKIN_REQUIRE_GPS = "1";
+  try {
+    const noGps = await api("POST", "/api/checkin", { token, body: { code: signCode("bear") } });
+    assert.equal(noGps.body.error, "gps_required");
+    const withGps = await api("POST", "/api/checkin", { token, body: { code: signCode("bear"), lat: 13.75, lng: 100.5 } });
+    assert.equal(withGps.status, 200);
+  } finally { delete process.env.CHECKIN_REQUIRE_GPS; }
+});
+
 test("API เช็คอิน: ครบ 3 จุดได้แต้ม, QR ปลอมไม่ผ่าน, อยู่ไกลเกินไม่ผ่าน", async () => {
   const { token } = await login();
   const fake = await api("POST", "/api/checkin", { token, body: { code: "ZD1.penguin.XXXXXXXXXXXX" } });
   assert.equal(fake.body.error, "bad_code");
-  const far = await api("POST", "/api/checkin", { token, body: { code: signCode("penguin"), lat: 13.75, lng: 100.5 } });
-  assert.equal(far.body.error, "too_far");
-  const a = await api("POST", "/api/checkin", { token, body: { code: signCode("penguin"), lat: 13.2163, lng: 101.0562 } });
+  // มีพิกัดใน zoo-geo → ตรวจระยะ (ใส่พิกัดทดสอบชั่วคราว)
+  const a = await withGeo({ places: { penguin: [13.2163, 101.0562] } }, async () => {
+    const far = await api("POST", "/api/checkin", { token, body: { code: signCode("penguin"), lat: 13.75, lng: 100.5 } });
+    assert.equal(far.body.error, "too_far");
+    return api("POST", "/api/checkin", { token, body: { code: signCode("penguin"), lat: 13.2164, lng: 101.0561 } });
+  });
   assert.equal(a.status, 200);
   assert.equal(a.body.newVisit, true);
   await api("POST", "/api/checkin", { token, body: { code: signCode("elephant") } });
@@ -391,7 +414,12 @@ test("story: ยังไม่ตั้ง ANTHROPIC_API_KEY → 503", async ()
 test("tram: คนขับส่งตำแหน่ง, คนทั่วไปอ่านได้, รหัสผิด/นอกสวนไม่ผ่าน", async () => {
   const post = (tok, b) => tram(new Request(BASE + "/api/tram", { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify(b) }));
   assert.equal((await post("nope", { lat: 13.21, lng: 101.05 })).status, 401);
-  assert.equal((await post("driver-token-111111111", { lat: 13.75, lng: 100.5 })).status, 422);
+  assert.equal((await post("driver-token-111111111", { lat: 95, lng: 100.5 })).status, 400); // พิกัดผิดรูปแบบ
+  // มีกรอบสวนสัตว์ใน zoo-geo → นอกกรอบไม่รับ
+  await withGeo({ bounds: [[13.20, 101.04], [13.23, 101.08]] }, async () => {
+    assert.equal((await post("driver-token-111111111", { lat: 13.75, lng: 100.5 })).status, 422);
+  });
+  // ยังไม่มีกรอบ → รับพิกัดที่ถูกรูปแบบ
   assert.equal((await post("driver-token-111111111", { lat: 13.2117, lng: 101.052, accuracy: 8 })).status, 200);
   const g = await (await tram(new Request(BASE + "/api/tram"))).json();
   assert.equal(g.trams.length, 1);

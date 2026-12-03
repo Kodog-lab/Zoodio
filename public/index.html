@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="assets/vendor/dc-runtime.js"></script>
+<script src="assets/app/zoo-geo.js"></script>
 <script src="assets/app/tram-live.js"></script>
 <script src="assets/app/zoodio-api.js"></script>
 </head>
@@ -3998,14 +3999,6 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
               <div style="margin-top:12px"><a href="privacy.html" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:700;color:#0B7F3B">{{ t.privacyLink }} ↗</a></div>
             </div>
             </sc-if>
-            <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:20px;padding:14px">
-              <div style="font-weight:700;font-size:14px;color:#24382C;margin-bottom:10px">🎉 {{ t.tryZone }}</div>
-              <div style="display:flex;flex-wrap:wrap;gap:7px">
-                <sc-for list="{{ themeZones }}" as="z" hint-placeholder-count="7">
-                  <button sc-camel-on-click="{{ z.sim }}" style="display:flex;align-items:center;gap:6px;border:0;background:#F1EFE6;border-radius:13px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;color:#24382C;cursor:pointer"><span style="font-size:17px">{{ z.icon }}</span>{{ z.name }}</button>
-                </sc-for>
-              </div>
-            </div>
           </div>
         </sc-if>
 
@@ -4382,6 +4375,9 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
                 </sc-for>
               </div>
 
+              <sc-if value="{{ planNoGeo }}">
+                <div role="status" style="margin-top:16px;background:#F1EFE6;color:#24382C;border-radius:16px;padding:13px;font-size:12.5px;line-height:1.55;font-weight:600">📍 {{ t.planNoGeo }}</div>
+              </sc-if>
               <sc-if value="{{ planTight }}">
                 <div style="margin-top:16px;background:#F7A81B;color:#3A2A00;border-radius:16px;padding:13px;font-size:12.5px;line-height:1.55;font-weight:600">⚠️ {{ t.planTight }}</div>
               </sc-if>
@@ -4597,7 +4593,7 @@ a{color:#0FA24C}a:hover{color:#0B7F3B}
     </div>
     <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
       <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ข้อมูลจริง vs จำลอง</div>
-      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">รอบพาเหรดเพนกวิน ช้างว่ายน้ำ และ Night Safari ใช้เวลาจริงที่ให้มา · หมุดยึดกับพิกัด OpenStreetMap จริง (ตัวสวนสัตว์ อาคารเพนกวิน คอกช้าง) ส่วนรูปทรงโซนยังเป็นการประมาณจากแผนที่กระดาษ · ความหนาแน่น ตำแหน่งรถราง และสถานะสัตว์ตื่น/หลับ เป็นข้อมูลจำลองรอเชื่อม API</div>
+      <div style="font-size:12px;line-height:1.65;color:rgba(36,56,44,.62)">รอบพาเหรดเพนกวิน ช้างว่ายน้ำ และ Night Safari ใช้เวลาจริงที่ให้มา · พิกัดหมุด โซน ป้ายรถราง และทางเดินถูกเอาออกทั้งหมด รอเก็บพิกัดจริงใส่ใน assets/app/zoo-geo.js · ตำแหน่งของคุณใช้ GPS จริงเท่านั้น · ความหนาแน่นและสถานะสัตว์ใช้ข้อมูลจากพนักงานเมื่อมี ไม่มีก็ใช้ค่าประมาณ</div>
     </div>
     <div style="background:#fff;border:1px solid rgba(36,56,44,.08);border-radius:18px;padding:16px">
       <div style="font-weight:700;font-size:13px;color:#24382C;margin-bottom:6px">ทำต่อได้</div>
@@ -4617,7 +4613,7 @@ class Component extends DCLogic {
     points: 4, visits: 2,
     checkins: ['penguin', 'elephant'],
     sel: null, showTab: 'a',
-    planMin: 40, planTarget: 'moodeng', showPlan: false, you: [13.21456, 101.05602], locMode: 'sim', guest: false, langOpen: false, navDest: null, navRoute: 0, navActive: false, navProg: 0, wechat: false, lineOa: false, dataShare: true, voice: false, deaf: false, flashAt: 0, caption: '', zonePopOn: true, zonePop: null, svcOff: {}, storyId: null, storyMsgs: {}, storyLoading: false, storyInput: '', xl: {}, xLoading: null, customLang: '', voiceSheet: false, heard: '', listening: false, noMic: false, prevScreen: 'home',
+    planMin: 40, planTarget: 'moodeng', showPlan: false, you: null, locMode: 'none', navFrom: null, guest: false, langOpen: false, navDest: null, navRoute: 0, navActive: false, navProg: 0, wechat: false, lineOa: false, dataShare: true, voice: false, deaf: false, flashAt: 0, caption: '', zonePopOn: true, zonePop: null, svcOff: {}, storyId: null, storyMsgs: {}, storyLoading: false, storyInput: '', xl: {}, xLoading: null, customLang: '', voiceSheet: false, heard: '', listening: false, noMic: false, prevScreen: 'home',
     zonesOff: {}, toast: null, tick: 0, mapReady: false,
     tramFeed: { status: 'loading', positions: [] },
     drv: { token: '', running: false, sentAt: 0, fix: null, err: '', tramId: '' },
@@ -4627,7 +4623,7 @@ class Component extends DCLogic {
     scanOn: false, scanErr: '', manualCode: '', busy: false, couponOpen: null
   };
 
-  YOU = [13.21456, 101.05602];
+  YOU = null;
   WALK_SPEED = 58;
 
   S = {
@@ -4728,47 +4724,52 @@ class Component extends DCLogic {
     tabGift: { th: 'รางวัล', en: 'Rewards', zh: '奖励' }
   };
 
-  // Anchored on real OpenStreetMap features: zoo way 132599367 (13.213578, 101.059624),
-  // Penguin Exhibition way 499501828 (13.216284, 101.056236), Elephants node 1178948609 (~250 m N of the zoo POI).
-  PLACES = [
-    { id: 'moodeng', icon: '🦛', zone: 1, ll: [13.21690, 101.05534], base: 94, wake: [8, 16], n: { th: 'หมูเด้ง (ฮิปโปแคระ)', en: 'Moo Deng (pygmy hippo)', zh: '摸摸豆（倭河马）' } },
-    { id: 'penguin', icon: '🐧', zone: 1, ll: [13.21628, 101.05624], base: 78, wake: [8, 17], n: { th: 'เพนกวิน', en: 'Penguin', zh: '企鹅' } },
-    { id: 'hippo', icon: '🦛', zone: 1, ll: [13.21668, 101.05572], base: 41, wake: [9, 16], n: { th: 'ฮิปโปโปเตมัส', en: 'Hippopotamus', zh: '河马' } },
-    { id: 'africa', icon: '🦒', zone: 1, ll: [13.21872, 101.05452], base: 52, wake: [8, 16], n: { th: 'โซนแอฟริกา (ยีราฟ · แรด)', en: 'Africa zone', zh: '非洲区' } },
-    { id: 'lemur', icon: '🐒', zone: 1, ll: [13.21786, 101.05284], base: 34, wake: [8, 15], n: { th: 'เกาะลีเมอร์', en: 'Lemur Land', zh: '狐猴岛' } },
-    { id: 'bear', icon: '🐻', zone: 1, ll: [13.22012, 101.05386], base: 26, wake: [8, 11], n: { th: 'บ่อหมี', en: 'Bear pond', zh: '熊池' } },
-    { id: 'aviary', icon: '🦜', zone: 1, ll: [13.21958, 101.05716], base: 30, wake: [8, 17], n: { th: 'กรงนกใหญ่', en: 'Bird aviary', zh: '大鸟笼' } },
-    { id: 'elephant', icon: '🐘', zone: 2, ll: [13.21583, 101.05962], base: 84, wake: [8, 17], n: { th: 'ช้าง', en: 'Elephant', zh: '大象' } },
-    { id: 'flying', icon: '🕊️', zone: 2, ll: [13.21752, 101.06168], base: 58, wake: [9, 16], n: { th: 'Flying Parade', en: 'Flying Parade', zh: '飞行表演场' } },
-    { id: 'australia', icon: '🦘', zone: 2, ll: [13.21884, 101.06118], base: 38, wake: [8, 15], n: { th: 'โซนออสเตรเลีย', en: 'Australia zone', zh: '澳洲区' } },
-    { id: 'orangutan', icon: '🦧', zone: 2, ll: [13.21828, 101.06452], base: 33, wake: [9, 16], n: { th: 'อุรังอุตัง', en: 'Orangutan', zh: '红毛猩猩' } },
-    { id: 'stork', icon: '🦩', zone: 2, ll: [13.21622, 101.06182], base: 21, wake: [8, 17], n: { th: 'นกกาบบัว', en: 'Painted stork', zh: '彩鹳' } },
-    { id: 'tiger', icon: '🐆', zone: 2, ll: [13.21402, 101.06296], base: 44, wake: [7, 10], n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷' } },
-    { id: 'ticket', icon: '🎟️', zone: 3, ll: [13.21162, 101.05184], base: 66, wake: [8, 17], n: { th: 'จุดจำหน่ายบัตร P1', en: 'Ticket booth P1', zh: '售票处 P1' } },
-    { id: 'food', icon: '🍜', zone: 3, ll: [13.21292, 101.05482], base: 71, wake: [8, 17], n: { th: 'ศูนย์อาหาร · ร้านสะดวกซื้อ', en: 'Food court & store', zh: '美食广场' } },
-    { id: 'service', icon: 'ℹ️', zone: 3, ll: [13.21334, 101.05356], base: 29, wake: [8, 17], n: { th: 'ศูนย์บริการนักท่องเที่ยว', en: 'Visitor centre', zh: '游客中心' } },
-    { id: 'hospital', icon: '🏥', zone: 4, ll: [13.21002, 101.06448], base: 8, wake: [8, 17], n: { th: 'โรงพยาบาลสัตว์', en: 'Animal hospital', zh: '动物医院' } },
-    { id: 'breeding', icon: '🐅', zone: 4, ll: [13.20924, 101.06618], base: 12, wake: [8, 14], n: { th: 'ศูนย์เพาะขยายพันธุ์เสือลายเมฆ', en: 'Clouded leopard centre', zh: '云豹繁育中心' } }
-  ];
+  // พิกัดทั้งหมดอยู่ใน assets/app/zoo-geo.js — ข้อมูลด้านล่างมีแต่ชื่อ/ไอคอน/โซน แล้วเติม ll จากไฟล์นั้น
+  // จุดที่ยังไม่มีพิกัด ll = null: ไม่แสดงหมุด ไม่คำนวณระยะ ไม่นำทาง
+  GEO = window.ZOODIO_GEO || { places: {}, zones: {}, themeZones: {}, tramStops: {}, services: {}, paths: { nodes: [], edges: [] } };
+  geoLL(group, id) { const v = (this.GEO[group] || {})[id]; return Array.isArray(v) && v.length === 2 && isFinite(v[0]) && isFinite(v[1]) ? v.slice() : null; }
+  withLL(list, group) { return list.map(p => Object.assign(p, { ll: this.geoLL(group, p.id) })); }
+
+  PLACES = this.withLL([
+    { id: 'moodeng', icon: '🦛', zone: 1, base: 94, wake: [8, 16], n: { th: 'หมูเด้ง (ฮิปโปแคระ)', en: 'Moo Deng (pygmy hippo)', zh: '摸摸豆（倭河马）' } },
+    { id: 'penguin', icon: '🐧', zone: 1, base: 78, wake: [8, 17], n: { th: 'เพนกวิน', en: 'Penguin', zh: '企鹅' } },
+    { id: 'hippo', icon: '🦛', zone: 1, base: 41, wake: [9, 16], n: { th: 'ฮิปโปโปเตมัส', en: 'Hippopotamus', zh: '河马' } },
+    { id: 'africa', icon: '🦒', zone: 1, base: 52, wake: [8, 16], n: { th: 'โซนแอฟริกา (ยีราฟ · แรด)', en: 'Africa zone', zh: '非洲区' } },
+    { id: 'lemur', icon: '🐒', zone: 1, base: 34, wake: [8, 15], n: { th: 'เกาะลีเมอร์', en: 'Lemur Land', zh: '狐猴岛' } },
+    { id: 'bear', icon: '🐻', zone: 1, base: 26, wake: [8, 11], n: { th: 'บ่อหมี', en: 'Bear pond', zh: '熊池' } },
+    { id: 'aviary', icon: '🦜', zone: 1, base: 30, wake: [8, 17], n: { th: 'กรงนกใหญ่', en: 'Bird aviary', zh: '大鸟笼' } },
+    { id: 'elephant', icon: '🐘', zone: 2, base: 84, wake: [8, 17], n: { th: 'ช้าง', en: 'Elephant', zh: '大象' } },
+    { id: 'flying', icon: '🕊️', zone: 2, base: 58, wake: [9, 16], n: { th: 'Flying Parade', en: 'Flying Parade', zh: '飞行表演场' } },
+    { id: 'australia', icon: '🦘', zone: 2, base: 38, wake: [8, 15], n: { th: 'โซนออสเตรเลีย', en: 'Australia zone', zh: '澳洲区' } },
+    { id: 'orangutan', icon: '🦧', zone: 2, base: 33, wake: [9, 16], n: { th: 'อุรังอุตัง', en: 'Orangutan', zh: '红毛猩猩' } },
+    { id: 'stork', icon: '🦩', zone: 2, base: 21, wake: [8, 17], n: { th: 'นกกาบบัว', en: 'Painted stork', zh: '彩鹳' } },
+    { id: 'tiger', icon: '🐆', zone: 2, base: 44, wake: [7, 10], n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷' } },
+    { id: 'ticket', icon: '🎟️', zone: 3, base: 66, wake: [8, 17], n: { th: 'จุดจำหน่ายบัตร P1', en: 'Ticket booth P1', zh: '售票处 P1' } },
+    { id: 'food', icon: '🍜', zone: 3, base: 71, wake: [8, 17], n: { th: 'ศูนย์อาหาร · ร้านสะดวกซื้อ', en: 'Food court & store', zh: '美食广场' } },
+    { id: 'service', icon: 'ℹ️', zone: 3, base: 29, wake: [8, 17], n: { th: 'ศูนย์บริการนักท่องเที่ยว', en: 'Visitor centre', zh: '游客中心' } },
+    { id: 'hospital', icon: '🏥', zone: 4, base: 8, wake: [8, 17], n: { th: 'โรงพยาบาลสัตว์', en: 'Animal hospital', zh: '动物医院' } },
+    { id: 'breeding', icon: '🐅', zone: 4, base: 12, wake: [8, 14], n: { th: 'ศูนย์เพาะขยายพันธุ์เสือลายเมฆ', en: 'Clouded leopard centre', zh: '云豹繁育中心' } }
+  ], 'places');
 
   ZONE_POLYS = [
-    { z: 1, c: '#0FA24C', pts: [[13.2213, 101.0518], [13.2216, 101.0580], [13.2168, 101.0590], [13.2140, 101.0560], [13.2148, 101.0515]] },
-    { z: 2, c: '#EE1C79', pts: [[13.2205, 101.0596], [13.2212, 101.0660], [13.2150, 101.0672], [13.2128, 101.0620], [13.2148, 101.0592]] },
-    { z: 3, c: '#F7A81B', pts: [[13.2146, 101.0508], [13.2140, 101.0582], [13.2098, 101.0578], [13.2100, 101.0512]] },
-    { z: 4, c: '#29A9E0', pts: [[13.2126, 101.0618], [13.2148, 101.0674], [13.2085, 101.0688], [13.2072, 101.0630]] }
-  ];
+    { z: 1, c: '#0FA24C' },
+    { z: 2, c: '#EE1C79' },
+    { z: 3, c: '#F7A81B' },
+    { z: 4, c: '#29A9E0' }
+  ].map(z => { const p = (this.GEO.zones || {})[z.z]; return Object.assign(z, { pts: Array.isArray(p) && p.length >= 3 ? p : null }); });
 
-  TRAM = [
-    { id: 't1', ll: [13.21170, 101.05200], n: { th: 'ทางเข้า / P1', en: 'Entrance / P1', zh: '入口 / P1' } },
-    { id: 't2', ll: [13.21300, 101.05480], n: { th: 'ศูนย์อาหาร', en: 'Food court', zh: '美食广场' } },
-    { id: 't3', ll: [13.21740, 101.05470], n: { th: 'ฮิปโป · แอฟริกา', en: 'Hippo · Africa', zh: '河马·非洲区' } },
-    { id: 't4', ll: [13.21642, 101.05648], n: { th: 'เพนกวิน', en: 'Penguin', zh: '企鹅' } },
-    { id: 't5', ll: [13.21592, 101.05972], n: { th: 'ช้าง', en: 'Elephant', zh: '大象' } },
-    { id: 't6', ll: [13.21752, 101.06170], n: { th: 'Flying Parade', en: 'Flying Parade', zh: '飞行表演场' } },
-    { id: 't7', ll: [13.21420, 101.06290], n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷' } }
-  ];
+  TRAM = this.withLL([
+    { id: 't1', n: { th: 'ทางเข้า / P1', en: 'Entrance / P1', zh: '入口 / P1' } },
+    { id: 't2', n: { th: 'ศูนย์อาหาร', en: 'Food court', zh: '美食广场' } },
+    { id: 't3', n: { th: 'ฮิปโป · แอฟริกา', en: 'Hippo · Africa', zh: '河马·非洲区' } },
+    { id: 't4', n: { th: 'เพนกวิน', en: 'Penguin', zh: '企鹅' } },
+    { id: 't5', n: { th: 'ช้าง', en: 'Elephant', zh: '大象' } },
+    { id: 't6', n: { th: 'Flying Parade', en: 'Flying Parade', zh: '飞行表演场' } },
+    { id: 't7', n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷' } }
+  ], 'tramStops');
+  hasTramGeo() { return this.TRAM.every(t => t.ll); }
 
-  BOUNDS = [[13.2068, 101.0500], [13.2220, 101.0692]];
+  BOUNDS = (window.ZOODIO_GEO || {}).bounds || null;
 
   SHOWS = [
     { id: 'pen', icon: '🐧', place: 'penguin', wk: ['10:00', '14:00'], we: ['10:00', '14:00', '15:30'],
@@ -4833,7 +4834,7 @@ class Component extends DCLogic {
     arrivedSub: { th: 'อย่าลืมสแกน QR ที่ป้ายหน้าคอกเพื่อเช็คอิน', en: 'Scan the QR on the sign to check in.', zh: '记得扫描展区牌二维码打卡。', ru: 'Отсканируйте QR на табличке, чтобы отметиться.', ar: 'امسح رمز QR على اللوحة لتسجيل الوصول.' },
     locOk: { th: 'ใช้ตำแหน่งปัจจุบันแล้ว', en: 'Using your current location', zh: '已使用当前位置', ru: 'Используем ваше местоположение', ar: 'يتم استخدام موقعك الحالي' },
     locOut: { th: 'คุณยังไม่อยู่ในสวนสัตว์', en: 'You are not inside the zoo yet', zh: '您尚未在园区内', ru: 'Вы пока не в зоопарке', ar: 'أنت لست داخل الحديقة بعد' },
-    locOutSub: { th: 'เดโมนี้จะใช้ตำแหน่งจำลองใกล้ศูนย์อาหารแทน', en: 'This demo uses a simulated spot near the food court.', zh: '演示将使用美食广场附近的模拟位置。', ru: 'В демо используется точка у фуд-корта.', ar: 'يستخدم العرض موقعًا محاكى قرب ساحة الطعام.' },
+    locOutSub: { th: 'แผนที่จะแสดงตำแหน่งจริงของคุณ', en: 'The map shows your real position.', zh: '地图显示您的真实位置。', ru: 'Карта показывает ваше реальное местоположение.', ar: 'تعرض الخريطة موقعك الحقيقي.' },
     locDenied: { th: 'ไม่ได้รับสิทธิ์เข้าถึงตำแหน่ง', en: 'Location permission was not granted', zh: '未获得定位权限', ru: 'Доступ к геолокации не предоставлен', ar: 'لم يتم منح إذن الموقع' }
   };
 
@@ -4949,12 +4950,9 @@ class Component extends DCLogic {
     return true;
   }
 
-  NODES = [
-    [13.21170, 101.05200], [13.21290, 101.05420], [13.21330, 101.05560], [13.21456, 101.05602], [13.21560, 101.05480],
-    [13.21660, 101.05600], [13.21780, 101.05400], [13.21960, 101.05480], [13.21940, 101.05680], [13.21590, 101.05900],
-    [13.21700, 101.06080], [13.21860, 101.06150], [13.21820, 101.06420], [13.21420, 101.06250], [13.21060, 101.06480], [13.21480, 101.05780]
-  ];
-  EDGES = [[0, 1], [1, 2], [2, 3], [1, 4], [3, 4], [3, 5], [4, 5], [4, 6], [5, 6], [6, 7], [7, 8], [5, 8], [3, 15], [15, 9], [5, 9], [9, 10], [10, 11], [8, 11], [11, 12], [10, 12], [9, 13], [10, 13], [13, 14], [2, 13], [12, 13]];
+  // ทางเดินสำหรับนำทาง (มาจาก zoo-geo.js — ว่าง = นำทางเป็นเส้นตรง)
+  NODES = ((window.ZOODIO_GEO || {}).paths || {}).nodes || [];
+  EDGES = ((window.ZOODIO_GEO || {}).paths || {}).edges || [];
 
   nearestNode(ll) {
     let b = 0, bd = 1e9;
@@ -4984,7 +4982,7 @@ class Component extends DCLogic {
   bearing(a, b) { return Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI; }
   nearPlace(ll, excl) {
     let b = null, bd = 85;
-    this.PLACES.forEach(p => { if (p.id === excl) return; const d = this.dist(ll, p.ll); if (d < bd) { bd = d; b = p; } });
+    this.PLACES.forEach(p => { if (p.id === excl || !p.ll) return; const d = this.dist(ll, p.ll); if (d < bd) { bd = d; b = p; } });
     return b;
   }
   walkSteps(pts, dest) {
@@ -5005,12 +5003,14 @@ class Component extends DCLogic {
     return steps;
   }
   walkRoute(from, dest, pen) {
-    const seq = this.dijkstra(this.nearestNode(from), this.nearestNode(dest.ll), pen || {});
+    // ยังไม่มีข้อมูลทางเดิน → นำทางเป็นเส้นตรง
+    const seq = this.NODES.length > 1 ? this.dijkstra(this.nearestNode(from), this.nearestNode(dest.ll), pen || {}) : [];
     const pts = [from.slice()].concat(seq.map(i => this.NODES[i].slice()), [dest.ll.slice()]);
     const dist = this.polyLen(pts);
     return { seq, pts, dist, walk: dist, min: Math.max(1, Math.ceil(dist / this.WALK_SPEED)), steps: this.walkSteps(pts, dest) };
   }
   tramRoute(from, dest) {
+    if (!this.hasTramGeo()) return null;
     const near = ll => { let b = 0, bd = 1e9; this.TRAM.forEach((t, i) => { const d = this.dist(ll, t.ll); if (d < bd) { bd = d; b = i; } }); return b; };
     const A = near(from), B = near(dest.ll), n = this.TRAM.length;
     if (A === B) return null;
@@ -5033,15 +5033,34 @@ class Component extends DCLogic {
   }
   navRoutes() {
     const st = this.state, dest = this.getPlace(st.navDest);
-    if (!dest) return [];
-    const a = this.walkRoute(st.you, dest); a.kind = 'fast';
+    // ต้องมีทั้งตำแหน่ง GPS ของผู้ใช้และพิกัดจุดหมาย — ระหว่างนำทางใช้จุดเริ่มที่ล็อกไว้ เส้นทางจะได้ไม่เปลี่ยนทุกครั้งที่ GPS ขยับ
+    const from = st.navFrom || st.you;
+    if (!dest || !dest.ll || !from) return [];
+    const key = st.navDest + '|' + from.join() + '|' + Math.floor(Date.now() / 10000); // อัปเดตเวลารอรถรางทุก 10 วิ
+    if (this._navCache && this._navCache.key === key) return this._navCache.routes;
+    const a = this.walkRoute(from, dest); a.kind = 'fast';
     const out = [a], pen = {};
     for (let i = 1; i < a.seq.length; i++) { const u = a.seq[i - 1], v = a.seq[i]; pen[Math.min(u, v) + '-' + Math.max(u, v)] = 2.4; }
-    const b = this.walkRoute(st.you, dest, pen);
-    if (b.seq.join() !== a.seq.join() && b.dist < a.dist * 1.7) { b.kind = 'alt'; out.push(b); }
-    const c = this.tramRoute(st.you, dest);
+    const b = a.seq.length > 1 ? this.walkRoute(from, dest, pen) : null;
+    if (b && b.seq.join() !== a.seq.join() && b.dist < a.dist * 1.7) { b.kind = 'alt'; out.push(b); }
+    const c = this.tramRoute(from, dest);
     if (c && a.dist > 250) out.push(c);
+    this._navCache = { key, routes: out };
     return out;
+  }
+  // ระยะที่เดินไปแล้วตามเส้นทาง = จุดบนเส้นที่ใกล้ตำแหน่ง GPS ที่สุด (เมตรจากต้นทาง)
+  progressAlong(pts, ll) {
+    let best = 1e12, at = 0, cum = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], seg = this.dist(a, b);
+      const kx = 111320 * Math.cos(a[0] * Math.PI / 180), ky = 111320;
+      const bx = (b[1] - a[1]) * kx, by = (b[0] - a[0]) * ky, px = (ll[1] - a[1]) * kx, py = (ll[0] - a[0]) * ky;
+      const t = seg ? Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by))) : 0;
+      const d = Math.hypot(px - t * bx, py - t * by);
+      if (d < best) { best = d; at = cum + t * seg; }
+      cum += seg;
+    }
+    return at;
   }
   curRoute() { const r = this.navRoutes(); return r.length ? r[Math.min(this.state.navRoute, r.length - 1)] : null; }
   posAlong(pts, d) {
@@ -5052,10 +5071,7 @@ class Component extends DCLogic {
     }
     return pts[pts.length - 1].slice();
   }
-  youLL() {
-    if (this.state.navActive) { const r = this.curRoute(); if (r) return this.posAlong(r.pts, this.state.navProg); }
-    return this.state.you;
-  }
+  youLL() { return this.state.you; } // ตำแหน่งจริงจาก GPS เท่านั้น (null = ยังไม่รู้)
   stepText(s, n) {
     n = Math.max(0, Math.round(n));
     if (s.kind === 'right' || s.kind === 'left') return this.F(s.kind === 'right' ? 'navRight' : 'navLeft', { n }) + (s.p ? this.F('navNear', { p: s.p }) : '');
@@ -5064,18 +5080,36 @@ class Component extends DCLogic {
     return this.F('navArrive', { n, p: s.p });
   }
   stepIcon(k) { return { right: '↱', left: '↰', arrive: '🏁', tramWalk: '🚶', tramRide: '🚋' }[k] || '⬆'; }
-  useMyLoc = () => {
-    const S = k => this.L10(this.S[k]);
-    const fallback = () => { if (this.map) this.map.setView(this.state.you, 17); };
-    if (!navigator.geolocation) { this.toast('📍', S('locDenied'), S('locOutSub')); return fallback(); }
-    navigator.geolocation.getCurrentPosition(pos => {
-      const ll = [pos.coords.latitude, pos.coords.longitude], B = this.BOUNDS;
-      if (ll[0] > B[0][0] && ll[0] < B[1][0] && ll[1] > B[0][1] && ll[1] < B[1][1]) {
-        this.setState({ you: ll, locMode: 'gps' }); this.toast('📍', S('locOk'), '');
-        if (this.map) this.map.setView(ll, 17);
-      } else { this.toast('📍', S('locOut'), S('locOutSub')); fallback(); }
-    }, () => { this.toast('📍', S('locDenied'), S('locOutSub')); fallback(); }, { enableHighAccuracy: true, timeout: 8000 });
-  };
+  // ===== ตำแหน่งผู้ใช้: GPS จริงเท่านั้น (ไม่มีตำแหน่งจำลองแล้ว) =====
+  // เริ่มติดตามเองเมื่อเปิดแผนที่/โปรแกรมเที่ยว หรือเมื่อกดปุ่ม 📍 (userAsked = แจ้งผลเป็นข้อความ)
+  startGps(userAsked) {
+    const S = k => this.L10(this.S[k]), S4 = k => this.L10(this.S4[k]);
+    if (!navigator.geolocation) { if (userAsked) this.toast('📍', S('locDenied'), S4('gpsHow')); this.setState({ locMode: 'denied' }); return; }
+    if (this.geoWatch != null) {
+      if (userAsked && this.state.you && this.map) this.map.setView(this.state.you, 17);
+      if (userAsked && !this.state.you) this.toast('📍', S4('gpsWaiting'), '');
+      return;
+    }
+    this.gpsAsked = !!userAsked;
+    this.setState({ locMode: this.state.you ? this.state.locMode : 'waiting' });
+    this.geoWatch = navigator.geolocation.watchPosition(pos => {
+      const ll = [pos.coords.latitude, pos.coords.longitude], first = !this.state.you;
+      const upd = { you: ll, locMode: 'gps', locAcc: Math.round(pos.coords.accuracy || 0) };
+      const st = this.state;
+      if (st.navActive) { const r = this.curRoute(); if (r) upd.navProg = this.progressAlong(r.pts, ll); }
+      this.setState(upd);
+      if (first) {
+        if (!this.insideZoo(ll)) this.toast('📍', S('locOut'), S4('locOutReal'));
+        else if (this.gpsAsked) this.toast('📍', S('locOk'), '');
+        if (this.map && (this.gpsAsked || !this.BOUNDS)) this.map.setView(ll, 17);
+      }
+    }, err => {
+      navigator.geolocation.clearWatch(this.geoWatch); this.geoWatch = null;
+      this.setState({ locMode: err && err.code === 1 ? 'denied' : 'none' });
+      if (this.gpsAsked || err.code === 1) this.toast('📍', S('locDenied'), S4('gpsHow'));
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  }
+  useMyLoc = () => this.startGps(true);
   login = prov => () => {
     if (this.state.api) return this.apiLogin(prov);
     this.setState({ guest: false, screen: 'home', sel: null });
@@ -5086,6 +5120,16 @@ class Component extends DCLogic {
   // ===== Backend: สมาชิกจริง / เช็คอินด้วย QR ป้าย / คูปอง / ข้อมูลสดจากพนักงาน / เรื่องเล่า AI =====
   // ทำงานเมื่อหน้าเว็บเปิดผ่าน server ที่มี /api (Netlify หรือ dev/server.mjs) — ไม่งั้นแอปเป็นโหมดเดโมเหมือนเดิม
   S4 = {
+    noGeo: { th: 'ยังไม่มีพิกัดจุดนี้', en: 'No map position yet', zh: '暂无位置信息' },
+    needGps: { th: 'เปิดตำแหน่ง (GPS) เพื่อดูระยะทาง', en: 'Turn on location to see distance', zh: '开启定位以查看距离' },
+    gpsHow: { th: 'อนุญาตให้เว็บนี้ใช้ตำแหน่งในการตั้งค่าเบราว์เซอร์ แล้วกด 📍 อีกครั้ง', en: 'Allow location for this site in your browser settings, then tap 📍 again', zh: '请在浏览器设置中允许本网站使用定位，然后再点 📍' },
+    gpsWaiting: { th: 'กำลังหาตำแหน่ง GPS…', en: 'Finding your GPS position…', zh: '正在获取GPS位置…' },
+    locOutReal: { th: 'แผนที่จะแสดงตำแหน่งจริงของคุณ ระยะทางและการนำทางจะแม่นเมื่อเข้ามาในสวนแล้ว', en: 'The map shows where you really are; distances and directions work best once you are inside.', zh: '地图显示您的真实位置，入园后距离和导航会更准确。' },
+    locNone: { th: 'ยังไม่มีตำแหน่ง', en: 'location unknown', zh: '位置未知' },
+    navNoGeoTitle: { th: 'ยังนำทางไปจุดนี้ไม่ได้', en: 'Can’t give directions yet', zh: '暂时无法导航' },
+    navNoGeo: { th: 'จุดนี้ยังไม่มีพิกัดบนแผนที่', en: 'This spot has no map position yet', zh: '该地点暂无地图位置' },
+    tramNoMap: { th: 'ยังไม่มีพิกัดป้ายรถราง จึงยังติดตามรถไม่ได้', en: 'Tram stop positions are not set yet, so live tracking is off', zh: '尚未设置站点位置，暂无法追踪' },
+    planNoGeo: { th: 'โปรแกรมเที่ยวต้องใช้ตำแหน่ง GPS ของคุณและพิกัดของแต่ละจุด ซึ่งยังไม่ครบ', en: 'The trip planner needs your GPS position and the spots’ map positions, which are not all set yet', zh: '行程规划需要您的GPS位置和各地点坐标，目前尚不完整' },
     consentText: { th: 'ฉันยินยอมให้ ZOODIO เก็บและใช้ข้อมูลบัญชี แต้ม และประวัติเช็คอิน ตามนโยบายความเป็นส่วนตัว', en: 'I agree that ZOODIO may store and use my account, points and check-in history as described in the privacy policy', zh: '我同意 ZOODIO 按隐私政策保存并使用我的账户、积分和打卡记录' },
     privacyLink: { th: 'นโยบายความเป็นส่วนตัว', en: 'Privacy policy', zh: '隐私政策' },
     sendCode: { th: 'ส่งรหัสทาง SMS', en: 'Text me a code', zh: '发送短信验证码' },
@@ -5537,31 +5581,32 @@ class Component extends DCLogic {
   _trS = (() => { Object.keys(this.STORY_TR).forEach(k => { if (this.STORIES[k]) Object.assign(this.STORIES[k], this.STORY_TR[k]); }); return true; })();
 
   THEME_ZONES = [
-    { id: 'africa', icon: '🦒', c: [13.21872, 101.05452], r: 120, bg: 'linear-gradient(160deg,#FFB627 0%,#F26B1D 60%,#B8380F 100%)', badge: { th: '🌅 ทุ่งสะวันนา', en: '🌅 Savanna', zh: '🌅 稀树草原', ru: '🌅 Саванна', ar: '🌅 السافانا' }, emojis: '🦒🦓🦏', animals: ['africa'], story: 'africa', n: { th: 'โซนแอฟริกา', en: 'Africa Zone', zh: '非洲区', ru: 'Зона Африки', ar: 'منطقة أفريقيا' }, sub: { th: 'ทุ่งสะวันนาของยีราฟ ม้าลาย และแรดขาว', en: 'Savanna home of giraffes, zebras and white rhinos', zh: '长颈鹿、斑马和白犀牛的稀树草原', ru: 'Саванна жирафов, зебр и белых носорогов', ar: 'سافانا الزرافات والحمير الوحشية ووحيد القرن الأبيض' } },
-    { id: 'madagascar', icon: '🐒', c: [13.21786, 101.05284], r: 100, bg: 'linear-gradient(135deg,#8E6BD8,#5A3FA0)', emojis: '🐒🌴🦎', animals: ['lemur'], story: 'lemur', n: { th: 'โซนมาดากัสการ์', en: 'Madagascar Zone', zh: '马达加斯加区', ru: 'Зона Мадагаскара', ar: 'منطقة مدغشقر' }, sub: { th: 'เกาะของลีเมอร์หางวงแหวน สัตว์ที่มีเฉพาะบนเกาะมาดากัสการ์', en: 'Island of ring-tailed lemurs, found only on Madagascar', zh: '环尾狐猴之岛，它们只生活在马达加斯加', ru: 'Остров кольцехвостых лемуров — они живут только на Мадагаскаре', ar: 'جزيرة الليمور حلقي الذيل الموجود فقط في مدغشقر' } },
-    { id: 'hippo', icon: '🦛', c: [13.21680, 101.05553], r: 70, bg: 'linear-gradient(135deg,#3FB2E8,#1C6FA8)', emojis: '🦛💦🌿', animals: ['moodeng', 'hippo'], story: 'moodeng', n: { th: 'บ้านหมูเด้ง', en: 'Moo Deng\u2019s Home', zh: '摸摸豆之家', ru: 'Дом Му Денг', ar: 'بيت مو دينغ' }, sub: { th: 'ฮิปโปแคระและฮิปโปโปเตมัส แช่น้ำกันทั้งวัน', en: 'Pygmy hippos and hippos, soaking all day', zh: '倭河马与河马整天泡在水里', ru: 'Карликовые и обычные бегемоты весь день в воде', ar: 'أفراس النهر القزمة والعادية تنقع طوال اليوم' } },
-    { id: 'birds', icon: '🦜', c: [13.21958, 101.05716], r: 90, bg: 'linear-gradient(135deg,#29A9E0,#0FA24C)', emojis: '🦜🦩🕊️', animals: ['aviary', 'stork'], story: 'penguin', n: { th: 'โลกของนก', en: 'Bird World', zh: '鸟类世界', ru: 'Мир птиц', ar: 'عالم الطيور' }, sub: { th: 'กรงนกใหญ่ที่เดินเข้าไปชมนกได้ใกล้ ๆ', en: 'A big walk-through aviary', zh: '可以走进去近距离看鸟的大鸟笼', ru: 'Большой вольер, по которому можно гулять', ar: 'قفص طيور كبير يمكن التجول داخله' } },
-    { id: 'elephant', icon: '🐘', c: [13.21583, 101.05962], r: 80, bg: 'linear-gradient(135deg,#A08B66,#5E5039)', emojis: '🐘💧🌾', animals: ['elephant'], story: 'elephant', n: { th: 'ลานช้าง', en: 'Elephant Grounds', zh: '大象园', ru: 'Слоновья поляна', ar: 'ساحة الفيلة' }, sub: { th: 'ช้างเอเชียและรอบช้างว่ายน้ำ', en: 'Asian elephants and the Elephant Swim', zh: '亚洲象与大象戏水', ru: 'Азиатские слоны и их купание', ar: 'الفيلة الآسيوية وعرض السباحة' } },
-    { id: 'australia', icon: '🦘', c: [13.21884, 101.06118], r: 90, bg: 'linear-gradient(135deg,#F07A3E,#B8441A)', emojis: '🦘🌵☀️', animals: ['australia'], story: null, n: { th: 'โซนออสเตรเลีย', en: 'Australia Zone', zh: '澳洲区', ru: 'Зона Австралии', ar: 'منطقة أستراليا' }, sub: { th: 'จิงโจ้และวอลลาบีกระโดดโลดเต้น', en: 'Kangaroos and wallabies on the hop', zh: '袋鼠和沙袋鼠蹦蹦跳跳', ru: 'Кенгуру и валлаби прыгают вокруг', ar: 'الكنغر والولب يقفزان هنا وهناك' } },
-    { id: 'night', icon: '🌙', night: true, c: [13.21640, 101.06540], r: 75, bg: 'linear-gradient(160deg,#120A35 0%,#2B1A6B 55%,#4B2A8F 100%)', emojis: '🌙🦉🦁', animals: ['orangutan', 'tiger'], story: 'tiger', badge: { th: '🎟️ เปิด ศ.–ส.–อา. วันละ 1 รอบ', en: '🎟️ Fri–Sun · one round per night', zh: '🎟️ 周五至周日 · 每晚一场', ru: '🎟️ Пт–Вс · один заезд за вечер', ar: '🎟️ الجمعة–الأحد · جولة واحدة' }, n: { th: 'Khao Kheow Night Safari', en: 'Khao Kheow Night Safari', zh: '考翠夜间动物园', ru: 'Ночное сафари Кхао Кхео', ar: 'سفاري خاو خيو الليلي' }, sub: { th: 'นั่งรถชมสัตว์กลางคืน ฟังเสียงป่ายามค่ำ เห็นสัตว์ที่ตื่นตอนกลางคืน', en: 'Ride through the zoo after dark and meet the animals that wake at night', zh: '夜色中乘车游园，看看夜晚才醒来的动物', ru: 'Поездка по ночному зоопарку к животным, которые просыпаются ночью', ar: 'جولة ليلية لرؤية الحيوانات التي تستيقظ ليلًا' } },
-    { id: 'tiger', icon: '🐅', c: [13.21402, 101.06296], r: 110, bg: 'linear-gradient(135deg,#EE1C79,#A80F52)', emojis: '🐅🌳🍃', animals: ['tiger'], story: 'tiger', n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷', ru: 'Долина тигров', ar: 'وادي النمور' }, sub: { th: 'ป่าเขียวของเสือ มาช่วงเช้าจะเห็นเดินไปมา', en: 'Forest valley of tigers, most active in the morning', zh: '老虎的森林山谷，清晨最活跃', ru: 'Лесная долина тигров, активнее всего утром', ar: 'وادي غابة النمور، أنشط ما تكون صباحًا' } }
-  ];
+    { id: 'africa', icon: '🦒', bg: 'linear-gradient(160deg,#FFB627 0%,#F26B1D 60%,#B8380F 100%)', badge: { th: '🌅 ทุ่งสะวันนา', en: '🌅 Savanna', zh: '🌅 稀树草原', ru: '🌅 Саванна', ar: '🌅 السافانا' }, emojis: '🦒🦓🦏', animals: ['africa'], story: 'africa', n: { th: 'โซนแอฟริกา', en: 'Africa Zone', zh: '非洲区', ru: 'Зона Африки', ar: 'منطقة أفريقيا' }, sub: { th: 'ทุ่งสะวันนาของยีราฟ ม้าลาย และแรดขาว', en: 'Savanna home of giraffes, zebras and white rhinos', zh: '长颈鹿、斑马和白犀牛的稀树草原', ru: 'Саванна жирафов, зебр и белых носорогов', ar: 'سافانا الزرافات والحمير الوحشية ووحيد القرن الأبيض' } },
+    { id: 'madagascar', icon: '🐒', bg: 'linear-gradient(135deg,#8E6BD8,#5A3FA0)', emojis: '🐒🌴🦎', animals: ['lemur'], story: 'lemur', n: { th: 'โซนมาดากัสการ์', en: 'Madagascar Zone', zh: '马达加斯加区', ru: 'Зона Мадагаскара', ar: 'منطقة مدغشقر' }, sub: { th: 'เกาะของลีเมอร์หางวงแหวน สัตว์ที่มีเฉพาะบนเกาะมาดากัสการ์', en: 'Island of ring-tailed lemurs, found only on Madagascar', zh: '环尾狐猴之岛，它们只生活在马达加斯加', ru: 'Остров кольцехвостых лемуров — они живут только на Мадагаскаре', ar: 'جزيرة الليمور حلقي الذيل الموجود فقط في مدغشقر' } },
+    { id: 'hippo', icon: '🦛', bg: 'linear-gradient(135deg,#3FB2E8,#1C6FA8)', emojis: '🦛💦🌿', animals: ['moodeng', 'hippo'], story: 'moodeng', n: { th: 'บ้านหมูเด้ง', en: 'Moo Deng\u2019s Home', zh: '摸摸豆之家', ru: 'Дом Му Денг', ar: 'بيت مو دينغ' }, sub: { th: 'ฮิปโปแคระและฮิปโปโปเตมัส แช่น้ำกันทั้งวัน', en: 'Pygmy hippos and hippos, soaking all day', zh: '倭河马与河马整天泡在水里', ru: 'Карликовые и обычные бегемоты весь день в воде', ar: 'أفراس النهر القزمة والعادية تنقع طوال اليوم' } },
+    { id: 'birds', icon: '🦜', bg: 'linear-gradient(135deg,#29A9E0,#0FA24C)', emojis: '🦜🦩🕊️', animals: ['aviary', 'stork'], story: 'penguin', n: { th: 'โลกของนก', en: 'Bird World', zh: '鸟类世界', ru: 'Мир птиц', ar: 'عالم الطيور' }, sub: { th: 'กรงนกใหญ่ที่เดินเข้าไปชมนกได้ใกล้ ๆ', en: 'A big walk-through aviary', zh: '可以走进去近距离看鸟的大鸟笼', ru: 'Большой вольер, по которому можно гулять', ar: 'قفص طيور كبير يمكن التجول داخله' } },
+    { id: 'elephant', icon: '🐘', bg: 'linear-gradient(135deg,#A08B66,#5E5039)', emojis: '🐘💧🌾', animals: ['elephant'], story: 'elephant', n: { th: 'ลานช้าง', en: 'Elephant Grounds', zh: '大象园', ru: 'Слоновья поляна', ar: 'ساحة الفيلة' }, sub: { th: 'ช้างเอเชียและรอบช้างว่ายน้ำ', en: 'Asian elephants and the Elephant Swim', zh: '亚洲象与大象戏水', ru: 'Азиатские слоны и их купание', ar: 'الفيلة الآسيوية وعرض السباحة' } },
+    { id: 'australia', icon: '🦘', bg: 'linear-gradient(135deg,#F07A3E,#B8441A)', emojis: '🦘🌵☀️', animals: ['australia'], story: null, n: { th: 'โซนออสเตรเลีย', en: 'Australia Zone', zh: '澳洲区', ru: 'Зона Австралии', ar: 'منطقة أستراليا' }, sub: { th: 'จิงโจ้และวอลลาบีกระโดดโลดเต้น', en: 'Kangaroos and wallabies on the hop', zh: '袋鼠和沙袋鼠蹦蹦跳跳', ru: 'Кенгуру и валлаби прыгают вокруг', ar: 'الكنغر والولب يقفزان هنا وهناك' } },
+    { id: 'night', icon: '🌙', night: true, bg: 'linear-gradient(160deg,#120A35 0%,#2B1A6B 55%,#4B2A8F 100%)', emojis: '🌙🦉🦁', animals: ['orangutan', 'tiger'], story: 'tiger', badge: { th: '🎟️ เปิด ศ.–ส.–อา. วันละ 1 รอบ', en: '🎟️ Fri–Sun · one round per night', zh: '🎟️ 周五至周日 · 每晚一场', ru: '🎟️ Пт–Вс · один заезд за вечер', ar: '🎟️ الجمعة–الأحد · جولة واحدة' }, n: { th: 'Khao Kheow Night Safari', en: 'Khao Kheow Night Safari', zh: '考翠夜间动物园', ru: 'Ночное сафари Кхао Кхео', ar: 'سفاري خاو خيو الليلي' }, sub: { th: 'นั่งรถชมสัตว์กลางคืน ฟังเสียงป่ายามค่ำ เห็นสัตว์ที่ตื่นตอนกลางคืน', en: 'Ride through the zoo after dark and meet the animals that wake at night', zh: '夜色中乘车游园，看看夜晚才醒来的动物', ru: 'Поездка по ночному зоопарку к животным, которые просыпаются ночью', ar: 'جولة ليلية لرؤية الحيوانات التي تستيقظ ليلًا' } },
+    { id: 'tiger', icon: '🐅', bg: 'linear-gradient(135deg,#EE1C79,#A80F52)', emojis: '🐅🌳🍃', animals: ['tiger'], story: 'tiger', n: { th: 'หุบเสือป่า', en: 'Tiger Valley', zh: '虎谷', ru: 'Долина тигров', ar: 'وادي النمور' }, sub: { th: 'ป่าเขียวของเสือ มาช่วงเช้าจะเห็นเดินไปมา', en: 'Forest valley of tigers, most active in the morning', zh: '老虎的森林山谷，清晨最活跃', ru: 'Лесная долина тигров, активнее всего утром', ar: 'وادي غابة النمور، أنشط ما تكون صباحًا' } }
+  ].map(z => { const g = (this.GEO.themeZones || {})[z.id] || {}; return Object.assign(z, { c: this.geoLL('themeZones', z.id) || (Array.isArray(g.c) ? g.c.slice() : null), r: Number(g.r) || 100 }); });
 
   SERVICES = (() => {
     const wcInfo = { th: 'ห้องน้ำสะอาด มีอ่างล้างมือ', en: 'Clean toilets with hand-washing', zh: '干净的洗手间，可洗手' };
     const feedInfo = { th: 'ใช้คูปองลด 20 บาทได้', en: 'Accepts the 20 THB feed coupon', zh: '可用20泰铢饲料券' };
     const list = [
-      { id: 'wc1', type: 'toilet', icon: '🚻', ll: [13.21310, 101.05470], n: { th: 'ห้องน้ำ · ศูนย์อาหาร', en: 'Toilets · Food court', zh: '洗手间 · 美食广场' }, info: { th: 'มีห้องน้ำผู้พิการและห้องให้นมลูก', en: 'Accessible toilet and baby-care room', zh: '设无障碍洗手间和母婴室' } },
-      { id: 'wc2', type: 'toilet', icon: '🚻', ll: [13.21620, 101.05520], n: { th: 'ห้องน้ำ · โซนฮิปโป', en: 'Toilets · Hippo area', zh: '洗手间 · 河马区' }, info: { th: 'มีห้องน้ำผู้พิการ', en: 'Accessible toilet', zh: '设无障碍洗手间' } },
-      { id: 'wc3', type: 'toilet', icon: '🚻', ll: [13.21900, 101.05600], n: { th: 'ห้องน้ำ · กรงนกใหญ่', en: 'Toilets · Aviary', zh: '洗手间 · 大鸟笼' }, info: wcInfo },
-      { id: 'wc4', type: 'toilet', icon: '🚻', ll: [13.21640, 101.05980], n: { th: 'ห้องน้ำ · ลานช้าง', en: 'Toilets · Elephant grounds', zh: '洗手间 · 大象园' }, info: wcInfo },
-      { id: 'wc5', type: 'toilet', icon: '🚻', ll: [13.21780, 101.06210], n: { th: 'ห้องน้ำ · Flying Parade', en: 'Toilets · Flying Parade', zh: '洗手间 · 飞行表演场' }, info: wcInfo },
-      { id: 'wc6', type: 'toilet', icon: '🚻', ll: [13.21400, 101.06200], n: { th: 'ห้องน้ำ · หุบเสือป่า', en: 'Toilets · Tiger Valley', zh: '洗手间 · 虎谷' }, info: wcInfo },
-      { id: 'sh1', type: 'shop', icon: '🛍️', ll: [13.21200, 101.05260], n: { th: 'ร้านของที่ระลึก ZOODIO', en: 'ZOODIO souvenir shop', zh: 'ZOODIO 纪念品店' }, info: { th: 'ตุ๊กตาหมูเด้งและของที่ระลึก', en: 'Moo Deng plushies and souvenirs', zh: '摸摸豆玩偶和纪念品' } },
-      { id: 'sh2', type: 'shop', icon: '🥕', ll: [13.21720, 101.05430], n: { th: 'ซุ้มอาหารสัตว์ · โซน 1', en: 'Animal feed stall · Zone 1', zh: '动物饲料点 · 1区' }, info: feedInfo },
-      { id: 'sh3', type: 'shop', icon: '🍦', ll: [13.21560, 101.05840], n: { th: 'ร้านกาแฟ · ไอศกรีม', en: 'Café & ice cream', zh: '咖啡与冰淇淋' }, info: { th: 'มีน้ำดื่มและของว่าง', en: 'Drinks and snacks', zh: '饮料和小吃' } },
-      { id: 'sh4', type: 'shop', icon: '🥕', ll: [13.21880, 101.06060], n: { th: 'ซุ้มอาหารสัตว์ · โซน 2', en: 'Animal feed stall · Zone 2', zh: '动物饲料点 · 2区' }, info: feedInfo }
+      { id: 'wc1', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · ศูนย์อาหาร', en: 'Toilets · Food court', zh: '洗手间 · 美食广场' }, info: { th: 'มีห้องน้ำผู้พิการและห้องให้นมลูก', en: 'Accessible toilet and baby-care room', zh: '设无障碍洗手间和母婴室' } },
+      { id: 'wc2', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · โซนฮิปโป', en: 'Toilets · Hippo area', zh: '洗手间 · 河马区' }, info: { th: 'มีห้องน้ำผู้พิการ', en: 'Accessible toilet', zh: '设无障碍洗手间' } },
+      { id: 'wc3', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · กรงนกใหญ่', en: 'Toilets · Aviary', zh: '洗手间 · 大鸟笼' }, info: wcInfo },
+      { id: 'wc4', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · ลานช้าง', en: 'Toilets · Elephant grounds', zh: '洗手间 · 大象园' }, info: wcInfo },
+      { id: 'wc5', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · Flying Parade', en: 'Toilets · Flying Parade', zh: '洗手间 · 飞行表演场' }, info: wcInfo },
+      { id: 'wc6', type: 'toilet', icon: '🚻', n: { th: 'ห้องน้ำ · หุบเสือป่า', en: 'Toilets · Tiger Valley', zh: '洗手间 · 虎谷' }, info: wcInfo },
+      { id: 'sh1', type: 'shop', icon: '🛍️', n: { th: 'ร้านของที่ระลึก ZOODIO', en: 'ZOODIO souvenir shop', zh: 'ZOODIO 纪念品店' }, info: { th: 'ตุ๊กตาหมูเด้งและของที่ระลึก', en: 'Moo Deng plushies and souvenirs', zh: '摸摸豆玩偶和纪念品' } },
+      { id: 'sh2', type: 'shop', icon: '🥕', n: { th: 'ซุ้มอาหารสัตว์ · โซน 1', en: 'Animal feed stall · Zone 1', zh: '动物饲料点 · 1区' }, info: feedInfo },
+      { id: 'sh3', type: 'shop', icon: '🍦', n: { th: 'ร้านกาแฟ · ไอศกรีม', en: 'Café & ice cream', zh: '咖啡与冰淇淋' }, info: { th: 'มีน้ำดื่มและของว่าง', en: 'Drinks and snacks', zh: '饮料和小吃' } },
+      { id: 'sh4', type: 'shop', icon: '🥕', n: { th: 'ซุ้มอาหารสัตว์ · โซน 2', en: 'Animal feed stall · Zone 2', zh: '动物饲料点 · 2区' }, info: feedInfo }
     ];
+    list.forEach(s => { s.ll = this.geoLL('services', s.id); });
     this.TRAM.forEach(t => list.push({ id: 'stop_' + t.id, type: 'tram', icon: '🚏', ll: t.ll, n: { th: 'ป้ายรถราง · ' + t.n.th, en: 'Tram stop · ' + t.n.en, zh: '游览车站 · ' + t.n.zh }, info: { th: 'รถรางออกทุก ๆ ประมาณ 15 นาที', en: 'Trams about every 15 minutes', zh: '约每15分钟一班' } }));
     return list;
   })();
@@ -5696,23 +5741,24 @@ class Component extends DCLogic {
       return { left: ((i * 41 + 7) % 98) + '%', w: isE ? 'auto' : (6 + (i % 3) * 3) + 'px', h: isE ? 'auto' : (10 + (i % 4) * 3) + 'px', color: isE ? 'transparent' : cols[i % cols.length], e: isE ? ems[i % ems.length] : '', dur: (1.6 + (i % 5) * 0.35) + 's', delay: ((i % 9) * 0.08) + 's' };
     });
   }
-  zoneAt(ll) { return this.THEME_ZONES.find(z => this.dist(ll, z.c) <= z.r) || null; }
-  simZone = z => () => {
-    this.lastZone = null;
-    this.setState({ you: z.c.slice(), screen: 'map', sel: null, navDest: null, navActive: false, zonePop: null });
-    setTimeout(() => { if (this.map) this.map.setView(z.c, 17); }, 120);
-  };
+  zoneAt(ll) { return ll ? this.THEME_ZONES.find(z => z.c && this.dist(ll, z.c) <= z.r) || null : null; }
   navToPlace(id, talk) {
-    this.setState({ screen: 'map', navDest: id, navRoute: 0, sel: null, showPlan: false, navActive: false, navProg: 0, voiceSheet: false, zonePop: null }, () => {
+    const p = this.getPlace(id), S4 = k => this.L10(this.S4[k]);
+    if (!p || !p.ll) { this.toast('🧭', S4('navNoGeoTitle'), S4('navNoGeo')); if (talk) this.speak(S4('navNoGeo'), true); return; }
+    if (!this.state.you) { this.startGps(true); this.toast('🧭', S4('navNoGeoTitle'), S4('needGps')); if (talk) this.speak(S4('needGps'), true); return; }
+    this.setState({ screen: 'map', navDest: id, navRoute: 0, navFrom: this.state.you.slice(), sel: null, showPlan: false, navActive: false, navProg: 0, voiceSheet: false, zonePop: null }, () => {
       if (!talk) return;
       const r = this.curRoute(), p = this.getPlace(id);
       if (r && p) this.speak(this.F('navTo', { p: this.L10(p.n), n: r.min }) + '. ' + this.stepText(r.steps[0], r.steps[0].seg), true);
     });
   }
   navNearest(type, talk) {
-    const you = this.state.you;
-    const best = this.SERVICES.filter(s => s.type === type).sort((a, b) => this.dist(you, a.ll) - this.dist(you, b.ll))[0];
-    if (best) this.navToPlace(best.id, talk);
+    const you = this.state.you, S4 = k => this.L10(this.S4[k]);
+    const list = this.SERVICES.filter(s => s.type === type && s.ll);
+    if (!list.length) { this.toast('🧭', S4('navNoGeoTitle'), S4('navNoGeo')); if (talk) this.speak(S4('navNoGeo'), true); return; }
+    if (!you) { this.startGps(true); this.toast('🧭', S4('navNoGeoTitle'), S4('needGps')); if (talk) this.speak(S4('needGps'), true); return; }
+    const best = list.sort((a, b) => this.dist(you, a.ll) - this.dist(you, b.ll))[0];
+    this.navToPlace(best.id, talk);
   }
   startListen = () => {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5837,7 +5883,6 @@ class Component extends DCLogic {
         { icon: '🧏', label: T.deafMode, sub: T.deafSub, on: st.deaf, off: !st.deaf, toggle: () => { const v = !st.deaf; this.setState({ deaf: v }); if (v) this.flash(L(this.S.deafOnMsg)); } },
         { icon: '🎉', label: T.zonePopMode, sub: T.zonePopSub, on: st.zonePopOn, off: !st.zonePopOn, toggle: () => this.setState(s => ({ zonePopOn: !s.zonePopOn })) }
       ],
-      themeZones: this.THEME_ZONES.map(z => ({ icon: z.icon, name: L(z.n), sim: this.simZone(z) })),
       moreLangs: this.MORE_LANGS.map(m => ({ label: m[1], on: st.lang === 'x:' + m[0], off: st.lang !== 'x:' + m[0], pick: () => this.translateTo(m[0], m[2], m[1], m[3]) })),
       customLang: st.customLang, onCustomLang: e => this.setState({ customLang: e.target.value }),
       pickCustomLang: () => { const v = st.customLang.trim(); if (!v) return; const m = this.MORE_LANGS.find(x => x[2].toLowerCase() === v.toLowerCase() || x[1].toLowerCase() === v.toLowerCase()); if (m) return this.translateTo(m[0], m[2], m[1], m[3]); this.translateTo('c-' + v.toLowerCase().replace(/\s+/g, '-'), v, v); },
@@ -5869,7 +5914,7 @@ class Component extends DCLogic {
     if (this.isEmbed()) this.setState({ screen: 'home' });
     if (/\bLine\//i.test(navigator.userAgent)) this.setState({ lineOa: true });
     if (/MicroMessenger/i.test(navigator.userAgent)) this.setState({ wechat: true, lang: 'zh' });
-    this.timer = setInterval(() => this.setState(s => ({ tick: s.tick + 1, navProg: s.navActive ? s.navProg + 34 : s.navProg })), 2000);
+    this.timer = setInterval(() => this.setState(s => ({ tick: s.tick + 1 })), 2000);
     this.lf = setInterval(() => {
       if (window.L) { clearInterval(this.lf); this.setState({ mapReady: true }); if (this.mapEl) this.initMap(this.mapEl); }
     }, 120);
@@ -5883,10 +5928,13 @@ class Component extends DCLogic {
     }
   }
   componentDidUpdate() {
+    // เปิดแผนที่/โปรแกรมเที่ยว/นำทาง → เริ่มติดตาม GPS (ถามสิทธิ์ครั้งเดียว ถ้าปฏิเสธจะไม่ถามซ้ำจนกว่าจะกด 📍)
+    if (['map', 'routes', 'checkin'].indexOf(this.state.screen) >= 0 && this.geoWatch == null && this.state.locMode === 'none' && !this.gpsTried) { this.gpsTried = true; this.startGps(false); }
     if (this.state.navActive) {
-      const r = this.curRoute(), d = this.getPlace(this.state.navDest);
-      if (r && d && this.state.navProg >= r.dist) {
-        this.setState({ navActive: false, navDest: null, navProg: 0, you: d.ll.slice(), sel: d.id });
+      const r = this.curRoute(), d = this.getPlace(this.state.navDest), you = this.state.you;
+      // ถึงแล้ว = อยู่ห่างจุดหมายไม่เกิน 20 ม. (หรือความคลาดเคลื่อน GPS ถ้ามากกว่า) หรือเดินถึงปลายเส้นทาง
+      if (r && d && d.ll && you && (this.dist(you, d.ll) <= Math.max(20, Math.min(40, this.state.locAcc || 0)) || this.state.navProg >= r.dist - 5)) {
+        this.setState({ navActive: false, navDest: null, navProg: 0, navFrom: null, sel: d.id });
         this.toast('🏁', this.L10(this.S.arrived) + ' ' + this.L10(d.n), this.L10(this.S.arrivedSub));
         return;
       }
@@ -5906,6 +5954,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     clearInterval(this.timer); clearInterval(this.lf); clearInterval(this.livePoll);
+    if (this.geoWatch != null && navigator.geolocation) navigator.geolocation.clearWatch(this.geoWatch);
     window.removeEventListener('hashchange', this.onHash);
     if (this.scanStop) this.scanStop();
     clearTimeout(this.tramPoll); if (this.tramAbort) this.tramAbort.abort();
@@ -5919,7 +5968,10 @@ class Component extends DCLogic {
   startTramFeed() {
     const Z = window.ZoodioTram;
     if (!Z) return;
-    this.tramGeo = Z.buildRoute(this.TRAM);
+    // ยังไม่มีพิกัดป้ายครบทุกป้าย → คำนวณตำแหน่งบนเส้นทางไม่ได้ ปิดการติดตามไว้ก่อน
+    if (!this.hasTramGeo()) { this.tramGeo = null; this.setState({ tramFeed: { status: 'nomap', positions: [] } }); return; }
+    const path = this.GEO.tramPath && this.GEO.tramPath.length > 1 ? this.GEO.tramPath : undefined;
+    this.tramGeo = Z.buildRoute(this.TRAM, path);
     this.tramHints = new Map();
     const forceDemo = /[?&]demo=1/.test(location.search) || this.isEmbed();
     let everOk = false, lastPositions = [];
@@ -6016,7 +6068,7 @@ class Component extends DCLogic {
     const t = this.state.tick;
     const h = this.mins() / 60;
     const peak = Math.max(0, 1 - Math.abs(h - 12) / 5);
-    const jit = ((Math.sin(t * 0.7 + p.base) + Math.sin(t * 0.31 + p.ll[1] * 90)) * 11);
+    const jit = ((Math.sin(t * 0.7 + p.base) + Math.sin(t * 0.31 + p.base * 7)) * 11);
     const lvl = Math.round(Math.max(4, Math.min(100, p.base * (0.55 + peak * 0.6) + jit)));
     return lvl;
   }
@@ -6041,8 +6093,8 @@ class Component extends DCLogic {
   // { none, status, i: ป้ายที่เพิ่งผ่าน/จอดอยู่, f: ความคืบหน้าไปป้ายถัดไป, from, to, ll, atStop, etaSec: [วินาทีถึงแต่ละป้าย], count, ageSec }
   tramState() {
     const Z = window.ZoodioTram, feed = this.state.tramFeed, n = this.TRAM.length;
-    const empty = { none: true, status: feed.status, i: 0, f: 0, from: this.TRAM[0], to: this.TRAM[1 % n], ll: this.TRAM[0].ll.slice(), atStop: -1, etaSec: null, count: 0, ageSec: null };
-    if (!Z || !this.tramGeo) return Object.assign(empty, { status: 'loading' });
+    const empty = { none: true, status: feed.status, i: 0, f: 0, from: this.TRAM[0], to: this.TRAM[1 % n], ll: this.TRAM[0].ll ? this.TRAM[0].ll.slice() : null, atStop: -1, etaSec: null, count: 0, ageSec: null };
+    if (!Z || !this.tramGeo) return Object.assign(empty, { status: feed.status === 'nomap' ? 'nomap' : 'loading' });
     const now = Date.now();
     const positions = feed.status === 'demo' ? Z.simulatePositions(this.tramGeo, now, 2) : feed.positions;
     const r = Z.computeTramState(this.tramGeo, positions, now, this.tramHints);
@@ -6082,10 +6134,20 @@ class Component extends DCLogic {
     const k = 111320, dy = (b[0] - a[0]) * k, dx = (b[1] - a[1]) * k * Math.cos(a[0] * Math.PI / 180);
     return Math.sqrt(dx * dx + dy * dy);
   }
+  // ระยะเดินจากตำแหน่ง GPS ของผู้ใช้ — ไม่มีพิกัดจุดหมาย หรือยังไม่มี GPS ก็บอกตรง ๆ
+  walkLabel(ll) {
+    if (!ll) return this.L10(this.S4.noGeo);
+    if (!this.state.you) return this.L10(this.S4.needGps);
+    const d = this.dist(this.state.you, ll) * 1.25;
+    return this.F('walkMin', { n: Math.max(1, Math.round(d / this.WALK_SPEED)) }) + ' · ' + this.F('m', { n: Math.round(d) });
+  }
+  insideZoo(ll) { const B = this.BOUNDS; return !B || (ll[0] >= B[0][0] && ll[0] <= B[1][0] && ll[1] >= B[0][1] && ll[1] <= B[1][1]); }
 
   buildPlan() {
     const st = this.state, sp = this.WALK_SPEED, budget = st.planMin;
     const target = this.PLACES.find(p => p.id === st.planTarget) || this.PLACES[0];
+    // ต้องมีตำแหน่ง GPS ผู้ใช้ และพิกัดของตัวที่อยากเจอ ถึงจะจัดเส้นทางได้
+    if (!st.you || !target.ll) return { rows: [], used: 0, walked: 0, tight: false, back: 0, path: [], target: target, noGeo: true };
     let cur = st.you.slice(), used = 0, walked = 0;
     const rows = [], path = [st.you.slice()], seen = {};
     const add = (p, dwell) => {
@@ -6101,7 +6163,7 @@ class Component extends DCLogic {
     const ok = add(target, mainDwell);
     if (ok) {
       for (let i = 0; i < 6; i++) {
-        const rest = this.PLACES.filter(p => p.zone < 3 && !seen[p.id])
+        const rest = this.PLACES.filter(p => p.zone < 3 && p.ll && !seen[p.id])
           .sort((a, b) => this.dist(cur, a.ll) - this.dist(cur, b.ll));
         let added = false;
         for (let j = 0; j < rest.length; j++) {
@@ -6111,8 +6173,8 @@ class Component extends DCLogic {
       }
     }
     const exit = this.PLACES.find(p => p.id === 'ticket');
-    const back = Math.max(1, Math.round(this.dist(cur, exit.ll) / sp));
-    return { rows: rows, used: used, walked: Math.round(walked), tight: !ok, back: back, path: path, target: target };
+    const back = exit && exit.ll ? Math.max(1, Math.round(this.dist(cur, exit.ll) / sp)) : 0;
+    return { rows: rows, used: used, walked: Math.round(walked), tight: !ok, back: back, path: path, target: target, noGeo: false };
   }
 
   navVals(T, now, pad) {
@@ -6137,14 +6199,14 @@ class Component extends DCLogic {
       })),
       navStepsView: r.steps.map(s => ({ icon: this.stepIcon(s.kind), text: this.stepText(s, s.seg) })),
       navDestName: this.L10(dest.n), navDestIcon: dest.icon,
-      navYouLabel: T.yourLoc + ' · ' + (st.locMode === 'gps' ? 'GPS' : T.locSimTag),
+      navYouLabel: T.yourLoc + ' · ' + (st.locMode === 'gps' ? 'GPS' + (st.locAcc ? ' ±' + st.locAcc + ' m' : '') : this.L10(this.S4.locNone)),
       navEta: this.F('eta', { p: clock(now + r.min) }),
       navNowIcon: this.stepIcon(cur.kind), navNowText: this.stepText(cur, cur.at - prog),
       hasNavNext: !!nxt, navNextText: nxt ? T.then + ': ' + this.stepText(nxt, nxt.seg) : '',
       navRemainMin: this.F('min', { n: remMin }), navRemainDist: this.F('m', { n: Math.round(remain) }),
       navEtaClock: this.F('eta', { p: clock(now + remMin) }),
-      startNav: () => this.setState({ navActive: true, navProg: 0 }),
-      endNav: () => this.setState({ navActive: false, navDest: null, navProg: 0 })
+      startNav: () => { const prog = st.you ? this.progressAlong(r.pts, st.you) : 0; this.setState({ navActive: true, navProg: prog, navFrom: st.navFrom || st.you }); },
+      endNav: () => this.setState({ navActive: false, navDest: null, navProg: 0, navFrom: null })
     };
   }
 
@@ -6193,33 +6255,46 @@ class Component extends DCLogic {
     if (this.map) return;
     const L = window.L;
     this.map = L.map(el, { zoomControl: false, attributionControl: true });
-    this.map.fitBounds(this.BOUNDS, { padding: [14, 14] });
+    this.fitStartView();
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(this.map);
     this.zoneLayers = {};
     this.ZONE_POLYS.forEach(z => {
-      this.zoneLayers[z.z] = L.polygon(z.pts, { color: z.c, weight: 3, fillColor: z.c, fillOpacity: 0.22, lineJoin: 'round' }).addTo(this.map);
+      if (z.pts) this.zoneLayers[z.z] = L.polygon(z.pts, { color: z.c, weight: 3, fillColor: z.c, fillOpacity: 0.22, lineJoin: 'round' }).addTo(this.map);
     });
-    this.tramLine = L.polyline(this.TRAM.map(t => t.ll).concat([this.TRAM[0].ll]), { color: '#24382C', weight: 3, dashArray: '2 8', opacity: .6 }).addTo(this.map);
+    if (this.hasTramGeo()) this.tramLine = L.polyline(this.TRAM.map(t => t.ll).concat([this.TRAM[0].ll]), { color: '#24382C', weight: 3, dashArray: '2 8', opacity: .6 }).addTo(this.map);
     this.markers = {};
     this.PLACES.forEach(p => {
+      if (!p.ll) return;
       const m = L.marker(p.ll, { icon: this.pinIcon(p) }).addTo(this.map);
       m.on('click', () => this.setState({ sel: p.id }));
       this.markers[p.id] = m;
     });
     this.svcLayers = { toilet: L.layerGroup(), shop: L.layerGroup(), tram: L.layerGroup() };
     this.SERVICES.forEach(s => {
+      if (!s.ll) return;
       const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: '<div style="width:30px;height:30px;border-radius:10px;background:#fff;border:2px solid #24382C;box-shadow:0 2px 6px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:15px">' + s.icon + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) });
       m.on('click', () => this.setState({ sel: s.id }));
       this.svcLayers[s.type].addLayer(m);
     });
     Object.keys(this.svcLayers).forEach(k => this.svcLayers[k].addTo(this.map));
-    this.tramMarker = L.marker(this.tramState().ll, {
-      icon: L.divIcon({ className: '', html: '<div style="width:38px;height:38px;border-radius:50%;background:#29A9E0;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:19px">🚋</div>', iconSize: [38, 38], iconAnchor: [19, 19] })
+    if (this.hasTramGeo()) this.tramMarker = L.marker(this.TRAM[0].ll, {
+      icon: L.divIcon({ className: '', html: '<div style="width:38px;height:38px;border-radius:50%;background:#29A9E0;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:19px">🚋</div>', iconSize: [38, 38], iconAnchor: [19, 19] }), opacity: 0
     }).addTo(this.map);
-    this.youMarker = L.marker(this.youLL(), {
-      icon: L.divIcon({ className: '', html: '<div style="position:relative;width:22px;height:22px"><div style="position:absolute;inset:0;border-radius:50%;background:#2B7FFF;animation:zdpulse 1.8s ease-out infinite"></div><div style="position:absolute;inset:4px;border-radius:50%;background:#2B7FFF;border:2px solid #fff"></div></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
-    }).addTo(this.map);
+    this.youMarker = null; // สร้างเมื่อได้ตำแหน่ง GPS ครั้งแรก (ใน syncMap)
     setTimeout(() => this.map && this.map.invalidateSize(), 60);
+  }
+
+  // มุมมองเริ่มต้น: กรอบสวนสัตว์ → ทุกจุดที่มีพิกัด → ตำแหน่งผู้ใช้ → ทั้งประเทศไทย
+  fitStartView() {
+    if (!this.map) return;
+    const L = window.L;
+    if (this.BOUNDS) return this.map.fitBounds(this.BOUNDS, { padding: [14, 14] });
+    const pts = [].concat(this.PLACES, this.SERVICES, this.TRAM).map(p => p.ll).filter(Boolean);
+    this.ZONE_POLYS.forEach(z => { if (z.pts) pts.push.apply(pts, z.pts); });
+    if (pts.length > 1) return this.map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 17 });
+    if (pts.length === 1) return this.map.setView(pts[0], 17);
+    if (this.state.you) return this.map.setView(this.state.you, 17);
+    this.map.setView([13.4, 101.0], 6);
   }
 
   pinIcon(p) {
@@ -6237,13 +6312,21 @@ class Component extends DCLogic {
     if (!this.map) return;
     const L = window.L, st = this.state;
     if (this.svcLayers) Object.keys(this.svcLayers).forEach(k => { const g = this.svcLayers[k], off = st.svcOff[k]; if (off && this.map.hasLayer(g)) this.map.removeLayer(g); if (!off && !this.map.hasLayer(g)) g.addTo(this.map); });
-    if (this.youMarker) this.youMarker.setLatLng(this.youLL());
-    const rk = st.navDest ? st.navDest + '|' + st.navRoute + '|' + st.you.join() : '';
+    const youLL = this.youLL();
+    if (youLL && !this.youMarker) {
+      this.youMarker = L.marker(youLL, {
+        icon: L.divIcon({ className: '', html: '<div style="position:relative;width:22px;height:22px"><div style="position:absolute;inset:0;border-radius:50%;background:#2B7FFF;animation:zdpulse 1.8s ease-out infinite"></div><div style="position:absolute;inset:4px;border-radius:50%;background:#2B7FFF;border:2px solid #fff"></div></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+      }).addTo(this.map);
+    } else if (youLL && this.youMarker) this.youMarker.setLatLng(youLL);
+    else if (!youLL && this.youMarker) { this.map.removeLayer(this.youMarker); this.youMarker = null; }
+    const from = st.navFrom || st.you;
+    const rk = st.navDest && from ? st.navDest + '|' + st.navRoute + '|' + from.join() : '';
     if (rk !== this.routeKey) {
       this.routeKey = rk;
       if (this.routeLayer) { this.map.removeLayer(this.routeLayer); this.routeLayer = null; }
-      if (rk) {
-        const routes = this.navRoutes(), si = Math.min(st.navRoute, routes.length - 1), g = L.layerGroup();
+      const routes = rk ? this.navRoutes() : [];
+      if (routes.length) {
+        const si = Math.min(st.navRoute, routes.length - 1), g = L.layerGroup();
         routes.forEach((r, i) => {
           if (i === si) return;
           const pl = L.polyline(r.pts, { color: '#8E9C93', weight: 7, opacity: .85, lineCap: 'round', lineJoin: 'round', dashArray: r.kind === 'tram' ? '1 11' : null });
@@ -6258,17 +6341,17 @@ class Component extends DCLogic {
         if (!st.navActive) this.map.fitBounds(L.latLngBounds(sr.pts), { paddingTopLeft: [30, 130], paddingBottomRight: [30, 420], maxZoom: 18 });
       }
     }
-    if (st.navActive) {
-      if (!this.navZoomed) { this.navZoomed = true; this.map.setView(this.youLL(), 18); }
-      else this.map.panTo(this.youLL(), { animate: true, duration: 1.4 });
+    if (st.navActive && youLL) {
+      if (!this.navZoomed) { this.navZoomed = true; this.map.setView(youLL, 18); }
+      else if (!this._lastPan || this._lastPan !== youLL.join()) { this._lastPan = youLL.join(); this.map.panTo(youLL, { animate: true, duration: 1.4 }); }
     } else this.navZoomed = false;
-    if (this.state.showPlan) {
-      const path = this.buildPlan().path;
+    const path = this.state.showPlan ? this.buildPlan().path : [];
+    if (path.length > 1) {
       if (!this.planLine) this.planLine = L.polyline(path, { color: '#EE1C79', weight: 6, opacity: .92, lineCap: 'round', lineJoin: 'round' }).addTo(this.map);
       else this.planLine.setLatLngs(path);
     } else if (this.planLine) { this.map.removeLayer(this.planLine); this.planLine = null; }
     this.PLACES.forEach(p => { const m = this.markers[p.id]; if (m) m.setIcon(this.pinIcon(p)); });
-    if (this.tramMarker) { const ts = this.tramState(); this.tramMarker.setLatLng(ts.ll); this.tramMarker.setOpacity(ts.none ? 0 : 1); }
+    if (this.tramMarker) { const ts = this.tramState(); if (ts.ll) this.tramMarker.setLatLng(ts.ll); this.tramMarker.setOpacity(ts.none || !ts.ll ? 0 : 1); }
     this.ZONE_POLYS.forEach(z => {
       const lay = this.zoneLayers[z.z]; if (!lay) return;
       const off = this.state.zonesOff[z.z];
@@ -6329,14 +6412,14 @@ class Component extends DCLogic {
         id: p.id, icon: p.icon, name: this.L10(p.n), zoneLabel: this.L10(zl), v,
         low: k === 'low', mid: k === 'mid', high: k === 'high', crowdLabel: this.lvlLabel(k),
         awakeLabel: this.awakeLabel(a), awake: a === 'awake', napping: a === 'napping', inside: a === 'inside',
-        walk: this.F('walkMin', { n: Math.max(1, Math.round(this.dist(st.you, p.ll) * 1.25 / this.WALK_SPEED)) }) + ' · ' + this.F('m', { n: Math.round(this.dist(st.you, p.ll) * 1.25) }),
+        walk: this.walkLabel(p.ll),
         best: this.F('best', { a: pad(p.wake[0]) + ':00', b: pad(p.wake[1]) + ':00' }),
         tip: this.L10(a === 'awake' ? { th: 'ตอนนี้เห็นตัวชัด เหมาะกับการถ่ายรูปมาก', en: 'Out and visible right now — good time for photos.', zh: '现在露面清楚，适合拍照。' } : a === 'napping' ? { th: 'กำลังงีบอยู่ ลองแวะจุดใกล้ ๆ ก่อนแล้วค่อยวนกลับ', en: 'Napping now — try a nearby stop and swing back.', zh: '正在午睡，可先逛附近再回来。' } : { th: 'ยังไม่ปล่อยออกส่วนแสดง เช็กรอบอีกครั้งภายหลัง', en: 'Not on exhibit yet — check again later.', zh: '尚未放出展区，请稍后再看。' })
       };
     });
     const byId = {}; places.forEach(p => { byId[p.id] = p; p.hasStory = !!this.STORIES[p.id] && !this.isEmbed(); p.storyLabel = this.F('storyBtn', { p: p.name }); p.openStory = this.openStory(p.id); });
     const svcName = { toilet: T.svcToilet, shop: T.svcShop, tram: T.svcTram };
-    this.SERVICES.forEach(s => { const d = this.dist(st.you, s.ll) * 1.25; byId[s.id] = { id: s.id, icon: s.icon, name: this.L10(s.n), zoneLabel: svcName[s.type], walk: this.F('walkMin', { n: Math.max(1, Math.round(d / this.WALK_SPEED)) }) + ' · ' + this.F('m', { n: Math.round(d) }), low: false, mid: false, high: false, crowdLabel: '', awakeLabel: T.openHours, tip: this.L10(s.info), hasStory: false, storyLabel: '', openStory: () => {} }; });
+    this.SERVICES.forEach(s => { byId[s.id] = { id: s.id, icon: s.icon, name: this.L10(s.n), zoneLabel: svcName[s.type], walk: this.walkLabel(s.ll), low: false, mid: false, high: false, crowdLabel: '', awakeLabel: T.openHours, tip: this.L10(s.info), hasStory: false, storyLabel: '', openStory: () => {} }; });
 
     const cnt = { low: 0, mid: 0, high: 0 };
     places.forEach(p => { cnt[p.low ? 'low' : p.mid ? 'mid' : 'high']++; });
@@ -6388,7 +6471,7 @@ class Component extends DCLogic {
         eta: ts.none ? '' : h && h.at ? this.F('here') : sec < 45 ? T.tramArriving : h ? T.tramJustLeft : this.F('min', { n: this.tramMin(sec) })
       };
     });
-    const tramStatusText = { loading: T.tramStLoading, nosignal: T.tramStNoSignal, offline: T.tramStOffline, closed: T.tramStClosed }[ts.status] || T.tramStNoSignal;
+    const tramStatusText = { loading: T.tramStLoading, nosignal: T.tramStNoSignal, offline: T.tramStOffline, closed: T.tramStClosed, nomap: T.tramNoMap }[ts.status] || T.tramStNoSignal;
     const tramFootNote = ts.none ? tramStatusText
       : ts.status === 'demo' ? this.F('tramDemo', { n: ts.count })
       : (ts.status === 'offline' ? T.tramStOffline + ' · ' : '') + this.F('tramLive', { n: ts.count, s: Math.round(ts.ageSec) });
@@ -6443,7 +6526,7 @@ class Component extends DCLogic {
       })),
       noSelection: !st.sel && !st.navDest, hasSelection: !!st.sel && !st.navDest, sel: st.sel ? byId[st.sel] : null, showChips: !st.navDest,
       clearSel: () => this.setState({ sel: null }),
-      recenter: () => { if (this.map) this.map.fitBounds(this.BOUNDS, { padding: [14, 14] }); },
+      recenter: () => this.fitStartView(),
       showTabA: st.showTab === 'a', showTabAoff: st.showTab !== 'a', showTabB: st.showTab === 'b', showTabBoff: st.showTab !== 'b',
       setShowTabA: () => this.setState({ showTab: 'a' }), setShowTabB: () => this.setState({ showTab: 'b' }),
       todayLabel: this.F('today', { p: clockText }),
@@ -6501,7 +6584,7 @@ class Component extends DCLogic {
           crowdLabel: byId[r.p.id].crowdLabel, low: byId[r.p.id].low, mid: byId[r.p.id].mid, high: byId[r.p.id].high,
           awakeLabel: byId[r.p.id].awakeLabel
         }),
-      planTight: plan.tight, planOk: !plan.tight,
+      planTight: plan.tight, planOk: !plan.tight && !plan.noGeo, planNoGeo: !!plan.noGeo,
       planUsed: plan.used + ' ' + T.planMinUnit,
       planWalked: this.F('m', { n: plan.walked }),
       planEndTime: pad(Math.floor((now + plan.used) / 60) % 24) + ':' + pad((now + plan.used) % 60),
@@ -6522,7 +6605,7 @@ class Component extends DCLogic {
       goGuestMap: () => this.setState({ guest: true, screen: 'map', sel: null }),
       loginGoogle: this.login('google'), loginLine: this.login('line'), loginPhoneDone: this.login('phone'),
       useMyLoc: this.useMyLoc,
-      navToSel: () => this.setState({ navDest: st.sel, navRoute: 0, sel: null, showPlan: false, navActive: false, navProg: 0 }),
+      navToSel: () => this.navToPlace(st.sel, false),
       notEmbed: !this.isEmbed(),
       tabs,
       hasToast: !!st.toast, toast: st.toast || { icon: '', title: '', body: '' },

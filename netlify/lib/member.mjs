@@ -54,11 +54,12 @@ export async function checkin(req) {
   const place = parseSignCode(str(body.code, 300));
   if (!place) throw new HttpError(400, "bad_code");
   const lat = num(body.lat), lng = num(body.lng);
-  if (lat != null && lng != null) {
+  // ตรวจระยะได้เฉพาะจุดที่มีพิกัดแล้ว (zoo-geo.js) — ยังไม่มีพิกัด ป้าย QR ที่ลงลายเซ็นก็ยืนยันได้อยู่แล้ว
+  const hasGps = lat != null && lng != null;
+  if (!hasGps && process.env.CHECKIN_REQUIRE_GPS === "1") throw new HttpError(422, "gps_required");
+  if (hasGps && place.ll) {
     const d = distanceM([lat, lng], place.ll);
     if (d > RULES.checkinMaxDistanceM) throw new HttpError(422, "too_far", { distanceM: Math.round(d) });
-  } else if (process.env.CHECKIN_REQUIRE_GPS === "1") {
-    throw new HttpError(422, "gps_required");
   }
   const now = Date.now(), day = dayKey(now);
   const today = await todayCheckins(u.uid, day);
