@@ -20,22 +20,59 @@ Unpacked from the shared claude.ai artifact and extended with a real backend (Ne
 `dev/server.mjs` รันโค้ด function ตัวจริง เก็บข้อมูลเป็นไฟล์ใน `.dev-data/` และเปิดโหมดทดสอบ: รหัส OTP ไม่ส่ง SMS แต่แสดงบนหน้าจอ
 ค่าที่ใช้ในเครื่องเขียนทับได้ด้วยไฟล์ `.env.local` (KEY=VALUE ทีละบรรทัด)
 
-เปิด `index.html` ตรง ๆ หรือเปิดด้วย `?demo=1` → แอปทำงานโหมดเดโมเหมือนเดิม (ข้อมูลจำลองทั้งหมด)
+เปิด `public/index.html` ตรง ๆ หรือเปิดด้วย `?demo=1` → แอปทำงานโหมดเดโมเหมือนเดิม (ข้อมูลจำลองทั้งหมด)
 
-## โครงสร้าง
+## โครงสร้างโฟลเดอร์
 
-| ไฟล์ | หน้าที่ |
-|---|---|
-| `index.html` | แอปนักท่องเที่ยวทั้งแอป (x-dc component) — ตรวจเจอ `/api/live` เมื่อไหร่ จะสลับไปใช้ข้อมูลจริง |
-| `staff.html` | หน้าพนักงาน: สแกน/ใช้คูปอง, ตั้งประกาศ, งดรอบโชว์, ความหนาแน่น, สถานะสัตว์, พิมพ์ป้าย QR, บันทึกการทำงาน |
-| `privacy.html` | นโยบายความเป็นส่วนตัว (ร่าง PDPA — ต้องให้ฝ่ายกฎหมายตรวจและใส่ชื่อผู้ควบคุมข้อมูล/DPO) |
-| `assets/js/zoodio-api.js` | ตัวเรียก API, เก็บ session, สร้าง QR (qrcode-generator) และสแกน QR (BarcodeDetector / jsQR) |
-| `assets/js/tram-live.js` | เครื่องคำนวณรถราง: ตำแหน่งบนเส้นทาง ป้ายถัดไป เวลาถึง |
-| `netlify/functions/api.mjs` | `/api/*` ทั้งหมด (ยกเว้นรถราง) |
-| `netlify/functions/tram.mjs` | `/api/tram` |
-| `netlify/lib/*.mjs` | โค้ดฝั่ง server: auth, member, staff, live, story, store, crypto, ratelimit, sms |
-| `tests/` | เทส 32 ข้อ (API 24 + รถราง 8) |
-| `dev/server.mjs` | เซิร์ฟเวอร์สำหรับพัฒนาในเครื่อง |
+```
+zoodio/
+├─ public/                         ① หน้าเว็บ (ฝั่งผู้ใช้) — เฉพาะโฟลเดอร์นี้ที่ถูก deploy ให้ทุกคนเปิดได้
+│  ├─ index.html                   แอปนักท่องเที่ยว: แผนที่ รอบโชว์ รถราง เช็คอิน คูปอง สัตว์เล่าเรื่อง + หน้าคนขับ (#driver)
+│  ├─ staff.html                   หน้าพนักงาน: ใช้คูปอง ประกาศ งดโชว์ ความหนาแน่น สถานะสัตว์ พิมพ์ป้าย QR บันทึกงาน
+│  ├─ privacy.html                 นโยบายความเป็นส่วนตัว (ร่าง PDPA)
+│  └─ assets/
+│     ├─ app/                      โค้ดที่เราเขียนเอง (แก้ได้)
+│     │  ├─ zoodio-api.js          ตัวเรียก API, เก็บ session, สร้าง QR และสแกน QR
+│     │  └─ tram-live.js           เครื่องคำนวณรถราง: ตำแหน่งบนเส้นทาง ป้ายถัดไป เวลาถึง
+│     ├─ vendor/                   ไลบรารีจากภายนอก (ห้ามแก้ — ถ้าจะอัปเดตให้เปลี่ยนทั้งไฟล์)
+│     │  ├─ dc-runtime.js          ตัวรันคอมโพเนนต์ x-dc ที่ index.html ใช้ (มาจาก Claude Design)
+│     │  ├─ leaflet-1.9.4.js       ไลบรารีแผนที่
+│     │  └─ react-*.min.js         สำรองไว้ — ตอนนี้ dc-runtime โหลด React จาก unpkg เอง ไฟล์นี้ยังไม่ถูกใช้
+│     ├─ img/leaflet-*.png         รูปหมุดและปุ่มชั้นแผนที่ของ Leaflet
+│     └─ fonts/                    ฟอนต์ ตั้งชื่อเป็น <ฟอนต์>-<น้ำหนัก>-<ชุดตัวอักษร>.woff2
+│                                  mitr-* (หัวข้อ), noto-sans-thai-*, noto-sans-arabic-*, noto-sans-sc-part001..100 (จีน แบ่งเป็นชิ้น)
+├─ netlify/                        ② โค้ดฝั่ง server (Netlify Functions) — ไม่ถูกเผยแพร่เป็นไฟล์
+│  ├─ functions/
+│  │  ├─ api.mjs                   ตัวรับเส้นทาง /api/* ทั้งหมด (ยกเว้นรถราง)
+│  │  └─ tram.mjs                  /api/tram ตำแหน่งรถราง
+│  └─ lib/
+│     ├─ auth.mjs                  เข้าสู่ระบบ: OTP เบอร์โทร, LINE, Google
+│     ├─ users.mjs                 บัญชีสมาชิก, session, QR สมาชิก
+│     ├─ member.mjs                ข้อมูลของฉัน, เช็คอิน, แลกคูปอง, ลบบัญชี
+│     ├─ staff.mjs                 API หน้าพนักงาน + บันทึกการทำงาน
+│     ├─ live.mjs                  ข้อมูลสด: ความหนาแน่น สถานะสัตว์ รอบโชว์ ประกาศ
+│     ├─ story.mjs                 สัตว์เล่าเรื่อง → Claude API
+│     ├─ catalog.mjs               ข้อมูลหลัก: จุดในสวนสัตว์ คูปอง กติกาแต้ม (ต้องตรงกับ index.html)
+│     ├─ store.mjs                 ที่เก็บข้อมูล (Netlify Blobs / ไฟล์ในเครื่อง / หน่วยความจำตอนเทส)
+│     ├─ crypto.mjs                ลายเซ็น token/QR, สุ่มรหัส
+│     ├─ ratelimit.mjs             กันการกดถี่
+│     ├─ sms.mjs                   ส่ง SMS (Twilio / webhook)
+│     └─ http.mjs                  ตัวช่วยอ่าน/ตอบ HTTP
+├─ tests/                          ③ เทสอัตโนมัติ 32 ข้อ
+│  ├─ api.test.mjs                 ระบบ server ทั้งหมด (24 ข้อ)
+│  └─ tram-live.test.mjs           เครื่องคำนวณรถราง (8 ข้อ)
+├─ dev/server.mjs                  ④ เซิร์ฟเวอร์ทดสอบในเครื่อง (npm run dev)
+├─ archive/tram-react-standalone/  ⑤ รถรางรุ่นแรก (React) เก็บไว้อ้างอิง ไม่ได้ใช้แล้ว
+├─ netlify.toml                    ตั้งค่า Netlify: เผยแพร่ public/, functions อยู่ netlify/functions
+├─ package.json                    คำสั่ง dev/test และไลบรารีฝั่ง server
+├─ .claude/launch.json             ให้แอป Claude เปิดเซิร์ฟเวอร์ทดสอบได้
+└─ .gitignore                      ไฟล์ที่ไม่เก็บใน git (.dev-data, .env.local, node_modules)
+```
+
+แก้ส่วนไหน ไปที่ไหน:
+- หน้าตา/ข้อความในแอป → `public/index.html` (template อยู่ช่วงต้นไฟล์, โค้ด `class Component` อยู่ท้ายไฟล์)
+- กติกาแต้ม/คูปอง/จุดเช็คอิน → `netlify/lib/catalog.mjs` และ `COUPONS`/`PLACES` ใน `public/index.html` ให้ตรงกัน
+- ป้ายรถราง/ความเร็ว → `public/assets/app/tram-live.js`
 
 ## ระบบที่มี
 
@@ -86,7 +123,7 @@ prompt สร้างที่ server ทั้งหมด (client ส่ง�
 3. เข้า `https://<โดเมน>/staff.html` → แท็บ "ป้าย QR" → พิมพ์ติดหน้าคอก
 
 ### ยังต้องทำก่อนใช้จริง
-- ให้ฝ่ายกฎหมายตรวจ `privacy.html` และใส่ชื่อผู้ควบคุมข้อมูล + ช่องทางติดต่อ DPO
+- ให้ฝ่ายกฎหมายตรวจ `public/privacy.html` และใส่ชื่อผู้ควบคุมข้อมูล + ช่องทางติดต่อ DPO
 - ทดสอบกล้องสแกนบนมือถือจริง (iOS Safari / Android Chrome / LINE in-app browser)
 - ทดสอบ LINE / Google login กับ credentials จริง และ SMS กับผู้ให้บริการจริง
 - ออกจากระบบเป็นการลบ token ในเครื่องเท่านั้น (token ยังใช้ได้ถึงหมดอายุ) — ถ้าต้องการเพิกถอนทันทีให้เพิ่มรายการ token ที่ถูกยกเลิก
@@ -97,7 +134,7 @@ prompt สร้างที่ server ทั้งหมด (client ส่ง�
 ```
 มือถือคนขับ (/#driver) --POST GPS ทุก 5 วิ--> /api/tram (Netlify Function + Netlify Blobs)
 หน้าติดตามรถราง          <--GET ทุก 5 วิ------ /api/tram
-  └ คำนวณป้ายถัดไป + เวลาถึงในเครื่องผู้ใช้ (assets/js/tram-live.js)
+  └ คำนวณป้ายถัดไป + เวลาถึงในเครื่องผู้ใช้ (public/assets/app/tram-live.js)
 ```
 
 สถานะที่หน้าติดตามรถรางแสดง:
@@ -109,7 +146,7 @@ prompt สร้างที่ server ทั้งหมด (client ส่ง�
 
 มือถือในรถเปิด `https://<โดเมน>/#driver` → ใส่รหัส → "เริ่มกะ" แล้วเปิดค้างไว้ (เสียบชาร์จ)
 
-### ปรับให้แม่นขึ้น (ใน `assets/js/tram-live.js`)
+### ปรับให้แม่นขึ้น (ใน `public/assets/app/tram-live.js`)
 - `ROUTE_PATH` – ตอนนี้ใช้เส้นตรงระหว่างป้าย ให้ขับ 1 รอบแล้วเก็บพิกัดจริงมาใส่ เวลาถึงจะแม่นขึ้นมาก
 - `avgSpeedMps` (12 กม./ชม.) และ `dwellSec` (จอด 60 วิ/ป้าย) – ปรับตามที่วิ่งจริง
-- ถ้าย้ายพิกัดป้าย (`TRAM` ใน index.html) ไปไกลจากเดิม ให้ปรับ `ZOO_BOUNDS` ใน `netlify/functions/tram.mjs` ด้วย
+- ถ้าย้ายพิกัดป้าย (`TRAM` ใน public/index.html) ไปไกลจากเดิม ให้ปรับ `ZOO_BOUNDS` ใน `netlify/functions/tram.mjs` ด้วย

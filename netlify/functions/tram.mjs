@@ -10,7 +10,7 @@ import { safeEqual } from "../lib/crypto.mjs";
 
 // กรอบพื้นที่สวนสัตว์ — ปัดตำแหน่งที่ผิดปกติทิ้ง
 const ZOO_BOUNDS = { minLat: 13.195, maxLat: 13.235, minLng: 101.035, maxLng: 101.085 };
-const STALE_MS = 120 * 1000; // ตรงกับ CONFIG.staleSec ใน assets/js/tram-live.js
+const STALE_MS = 120 * 1000; // ตรงกับ CONFIG.staleSec ใน public/assets/app/tram-live.js
 
 function tramIdFromToken(req) {
   const auth = req.headers.get("authorization") || "";

@@ -1,4 +1,4 @@
-// ข้อมูลหลักฝั่ง server — ต้องตรงกับ PLACES / COUPONS / SHOWS ใน index.html
+// ข้อมูลหลักฝั่ง server — ต้องตรงกับ PLACES / COUPONS / SHOWS ใน public/index.html
 // checkin: true = มีป้าย QR ให้เช็คอิน (โซน 1 และ 2)
 export const PLACES = [
   { id: "moodeng", zone: 1, ll: [13.2169, 101.05534], th: "หมูเด้ง (ฮิปโปแคระ)", en: "Moo Deng (pygmy hippo)" },

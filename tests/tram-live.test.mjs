@@ -1,7 +1,7 @@
-// เทสตัวคำนวณรถราง (assets/js/tram-live.js)
+// เทสตัวคำนวณรถราง (public/assets/app/tram-live.js)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import "../assets/js/tram-live.js";
+import "../public/assets/app/tram-live.js";
 
 const Z = globalThis.ZoodioTram;
 const STOPS = [

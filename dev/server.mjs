@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const webRoot = path.join(root, "public"); // ไฟล์หน้าเว็บที่ deploy (ตรงกับ publish ใน netlify.toml)
 
 const defaults = {
   ZOODIO_DEV: "1",
@@ -29,7 +30,6 @@ const { handle } = await import("../netlify/functions/api.mjs");
 const tram = (await import("../netlify/functions/tram.mjs")).default;
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
-const BLOCKED = /^\/(netlify|dev|tests|node_modules|\.dev-data|\.env)/;
 
 async function toRequest(req, port) {
   const chunks = [];
@@ -56,10 +56,9 @@ http
       if (url.pathname === "/api/tram") return send(res, await tram(await toRequest(req, port)));
       if (url.pathname.startsWith("/api/")) return send(res, await handle(await toRequest(req, port)));
       let p = decodeURIComponent(url.pathname);
-      if (BLOCKED.test(p)) { res.writeHead(404); return res.end("not found"); }
       if (p === "/") p = "/index.html";
-      const file = path.join(root, p);
-      if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
+      const file = path.join(webRoot, p);
+      if (!file.startsWith(webRoot + path.sep)) { res.writeHead(403); return res.end(); }
       const data = await fs.readFile(file);
       res.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
       res.end(data);
