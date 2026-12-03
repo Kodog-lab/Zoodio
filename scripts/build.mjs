@@ -2,7 +2,7 @@
 //
 //   src/page.html            เปลือกหน้าเว็บ (head, <x-dc>, <script>) — แทบไม่ต้องแก้
 //   src/ui/...               หน้าตา: layout, แต่ละหน้าจอ, ส่วนประกอบ, CSS   ← ทีม UI แก้ตรงนี้
-//   src/app/component.js     ระบบ/ตรรกะของแอป (class Component)              ← ทีมระบบแก้ตรงนี้
+//   src/app/component.js     ระบบ/ตรรกะของแอป (class Component) — รวมไฟล์ระบบย่อยใน src/app/systems/  ← ทีมระบบแก้ตรงนี้
 //
 // ในไฟล์ src ใช้ <!--#include path/จาก/src--> เพื่อแทรกไฟล์อื่น (แทรกตรงตัวอักษร ไม่แก้อะไรเพิ่ม)
 // dc-runtime ต้องการทุกอย่างอยู่ในหน้าเดียว จึงต้องประกอบก่อนใช้งาน
@@ -17,6 +17,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const SRC = path.join(ROOT, "src");
 export const OUT = path.join(ROOT, "public", "index.html");
 const INCLUDE = /<!--#include ([\w./-]+)-->/g;
+// ในไฟล์ .js ใช้บรรทัด  //#include app/systems/xxx.js  (ทั้งบรรทัด) — แทนที่ด้วยเนื้อไฟล์
+const JS_INCLUDE = /^\/\/#include ([\w./-]+)[ \t]*$/gm;
 
 export function expand(rel, stack = []) {
   if (stack.includes(rel)) throw new Error("include วนซ้ำ: " + stack.concat(rel).join(" → "));
@@ -24,7 +26,9 @@ export function expand(rel, stack = []) {
   if (!file.startsWith(SRC + path.sep)) throw new Error("include ออกนอก src: " + rel);
   if (!existsSync(file)) throw new Error(`ไม่พบไฟล์ ${rel}` + (stack.length ? ` (include จาก ${stack[stack.length - 1]})` : ""));
   const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-  return text.replace(INCLUDE, (_, inc) => expand(inc, stack.concat(rel)));
+  return text
+    .replace(JS_INCLUDE, (_, inc) => expand(inc, stack.concat(rel)).replace(/\n$/, ""))
+    .replace(INCLUDE, (_, inc) => expand(inc, stack.concat(rel)));
 }
 
 export function build() {
